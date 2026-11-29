@@ -6,6 +6,7 @@
  let user=null,profile=null,isAdmin=false,isTrainer=false,trainers=[],reviewers=[],exams=[],attempts=[],certificates=[],participationCertificates=[],academyLearners=[],adminParticipationCertificates=[],activeAttempt=null,activeExam=null,timerInterval=null,sectionTimerInterval=null,sectionGroups=[],sectionIndex=0,sectionAnswers=new Map(),sectionTimeExpired=false,sectionAdvancePending=false,audioScripts=new Map(),timeExpired=false,recordings=new Map(),recorders=new Map(),recordingUploads=new Set();
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const notify=(m,bad=false)=>{const n=document.getElementById("exam-notice");n.textContent=m;n.className="exam-notice"+(bad?" error":"");n.classList.remove("hidden");};
+ const safeAudioUrl=v=>{try{const u=new URL(String(v||""));return u.protocol==="https:"?u.href:"";}catch(_){return "";}};
  const money=n=>new Intl.NumberFormat("fr-FR").format(Number(n||0));
  async function init(){
   document.getElementById("certificate-verify-form").addEventListener("submit",verifyCertificate);
@@ -158,7 +159,7 @@
   const {data,error}=await sb.rpc("academy_start_mock_exam",{p_exam_id:id});if(error)return notify(error.message,true);
   activeAttempt=data;activeExam=exams.find(e=>e.id===id);timeExpired=false;sectionTimeExpired=false;sectionAdvancePending=false;sectionGroups=[];sectionIndex=0;sectionAnswers.clear();audioScripts.clear();recordings.clear();recorders.clear();
   const attemptRow=await sb.from("academy_mock_exam_attempts").select("started_at").eq("id",activeAttempt).single();if(attemptRow.error)return notify(attemptRow.error.message,true);
-  const q=await sb.from("academy_mock_exam_questions").select("id,prompt,question_type,options,points,position,response_mode").eq("exam_id",id).order("position");if(q.error)return notify(q.error.message,true);
+  const q=await sb.from("academy_mock_exam_questions").select("id,prompt,question_type,options,points,position,response_mode,audio_url").eq("exam_id",id).order("position");if(q.error)return notify(q.error.message,true);
   if(!q.data.length)return notify("Cet examen ne contient pas encore de questions.",true);
   const deadline=new Date(attemptRow.data.started_at).getTime()+Number(activeExam.duration_minutes)*60000;
   sectionGroups=buildSectionGroups(activeExam,q.data);
@@ -266,7 +267,7 @@
  function questionHtml(q,i){
   let prompt=String(q.prompt||""),audioControls="";
   const match=prompt.match(/\[\[AUDIO\]\]([\s\S]*?)\[\[\/AUDIO\]\]/);
-  if(match){audioScripts.set(q.id,match[1].trim());prompt=prompt.replace(match[0],"Document audio : utilisez le bouton de lecture vocale.");audioControls='<div class="exam-audio-controls"><button class="secondary" type="button" data-play-audio="'+q.id+'">Écouter (voix synthétique)</button><button class="secondary" type="button" data-show-audio="'+q.id+'">Afficher le script</button><p class="exam-audio-script hidden" id="audio-script-'+q.id+'">'+esc(match[1].trim())+'</p></div>';}
+  if(match){audioScripts.set(q.id,match[1].trim());prompt=prompt.replace(match[0],"Document audio : écoutez l’enregistrement avant de répondre.");const audioUrl=safeAudioUrl(q.audio_url);audioControls='<div class="exam-audio-controls">'+(audioUrl?'<audio controls preload="metadata" src="'+esc(audioUrl)+'"></audio>':'<button class="secondary" type="button" data-play-audio="'+q.id+'">Écouter (voix synthétique)</button>')+'<button class="secondary" type="button" data-show-audio="'+q.id+'">Afficher le script</button><p class="exam-audio-script hidden" id="audio-script-'+q.id+'">'+esc(match[1].trim())+'</p></div>';}
   const oral=q.response_mode==="oral";
   const field=q.question_type==="mcq"?'<div class="exam-options">'+(q.options||[]).map((o,n)=>'<label><input type="radio" name="q-'+q.id+'" value="'+n+'"> '+esc(o)+'</label>').join("")+'</div>':'<textarea name="q-'+q.id+'" rows="5" maxlength="12000" placeholder="'+(oral?"Entraînez-vous à voix haute, puis utilisez éventuellement la dictée vocale du clavier pour transcrire votre réponse…":"Rédigez votre réponse ici…")+'"></textarea>';
   const recorderControls=oral?'<div class="exam-recording-controls"><button class="secondary" type="button" data-record-start="'+q.id+'">Enregistrer ma réponse</button><button class="secondary" type="button" data-record-stop="'+q.id+'" disabled>Arrêter</button><span class="exam-small" id="recording-status-'+q.id+'">Microphone requis · fichier privé</span><audio id="recorded-audio-'+q.id+'" controls preload="none" class="exam-recorded-audio hidden"></audio></div>':"";
