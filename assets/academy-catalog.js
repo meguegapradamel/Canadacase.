@@ -21,6 +21,24 @@
     try { const u = new URL(String(value || "")); return u.protocol === "https:" ? u.href : ""; }
     catch (_) { return ""; }
   };
+  const mediaHtml = lesson => {
+    const media = safeUrl(lesson?.media_url);
+    const image = lesson?.lesson_type === "image" || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(media);
+    const audio = lesson?.lesson_type === "audio" || /\.(mp3|wav|m4a|ogg)(\?|$)/i.test(media);
+    let html = "";
+    if (media && image) html += '<figure class="academy-media"><img src="' + esc(media) + '" alt="' + esc(lesson.title) + '" loading="lazy"><figcaption>Support visuel · CanadaCase Academy</figcaption></figure>';
+    if (media && audio) html += '<div class="academy-audio"><audio controls preload="metadata" src="' + esc(media) + '"></audio></div>';
+    if (lesson?.content) html += '<button type="button" class="secondary academy-speak" data-speak-text="' + esc(String(lesson.content).slice(0,3500)) + '">🔊 Écouter la leçon</button>';
+    return html;
+  };
+  const speakText = text => {
+    if (!("speechSynthesis" in window)) return notify("La lecture vocale n’est pas disponible sur cet appareil.", true);
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(text || ""));
+    utterance.lang = "fr-FR";
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
+  };
   const statusLabel = status => ({
     draft:"Brouillon",submitted_for_review:"À examiner",needs_changes:"Modifications demandées",
     published:"Publié",archived:"Archivé"
@@ -340,7 +358,8 @@
       return '<article class="catalog-lesson-card"><div class="catalog-meta"><span class="catalog-chip">'+esc(l.lesson_type)+'</span><span class="catalog-chip">'+esc(l.estimated_minutes)+' min</span><span class="catalog-status '+(p?.status==="completed"?"published":"")+'">'+(p?.status==="completed"?"Terminée":"À suivre")+'</span></div>'+
         '<h4>'+esc(l.title)+'</h4>'+(l.objectives?'<p><strong>Objectifs :</strong> '+esc(l.objectives)+'</p>':'')+
         '<div class="lesson-content">'+esc(l.content||"")+'</div>'+
-        (l.media_url&&safeUrl(l.media_url)?'<p><a href="'+esc(safeUrl(l.media_url))+'" target="_blank" rel="noopener noreferrer">Ouvrir le média</a></p>':'')+
+        mediaHtml(l)+
+        (l.media_url&&safeUrl(l.media_url)&&l.lesson_type!=="image"&&l.lesson_type!=="audio"?'<p><a href="'+esc(safeUrl(l.media_url))+'" target="_blank" rel="noopener noreferrer">Ouvrir le média</a></p>':'')+
         (l.transcript?'<details><summary>Transcription</summary><div class="lesson-content">'+esc(l.transcript)+'</div></details>':'')+
         quiz+'<div class="catalog-actions">'+completeButton+'</div></article>';
     };
@@ -386,6 +405,7 @@
     detail.querySelectorAll(".quiz-question-form").forEach(f=>f.addEventListener("submit",createQuizQuestion));
     detail.querySelectorAll(".quiz-answer-form").forEach(f=>f.addEventListener("submit",submitQuiz));
     detail.querySelectorAll("[data-complete-lesson]").forEach(b=>b.addEventListener("click",()=>completeLesson(b.dataset.completeLesson)));
+    detail.querySelectorAll("[data-speak-text]").forEach(b=>b.addEventListener("click",()=>speakText(b.dataset.speakText)));
     detail.querySelectorAll("[data-assignment-action]").forEach(b=>b.addEventListener("click",()=>assignmentAction(b.dataset.assignmentAction,b.dataset.id)));
     detail.querySelectorAll(".assignment-submit-form").forEach(f=>f.addEventListener("submit",submitAssignment));
     detail.querySelectorAll(".grade-submission-form").forEach(f=>f.addEventListener("submit",gradeSubmission));
