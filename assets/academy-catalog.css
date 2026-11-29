@@ -57,3 +57,11 @@
 #exercise-attempt-form fieldset{min-width:0;margin:12px 0;padding:14px;border:1px solid #dce6ef;border-radius:13px}
 #exercise-attempt-form legend{padding:0 5px;color:var(--academy-navy,var(--navy))}
 #exercise-detail .lesson-content{white-space:pre-wrap;line-height:1.75}
+
+
+.academy-media{margin:14px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(16,42,67,.12);background:#f7fafc}
+.academy-media img{display:block;width:100%;max-height:320px;object-fit:cover}
+.academy-media figcaption{padding:8px 12px;font-size:.82rem;color:#64748b}
+.academy-audio{margin:14px 0}
+.academy-audio audio{width:100%}
+.academy-speak{margin:10px 0}
