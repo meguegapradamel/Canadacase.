@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Correcteur IA TCF / TEF | CanadaCase</title>
+  <meta name="description" content="Corrigez vos productions écrites TCF Canada et TEF Canada avec un retour pédagogique et un historique personnel.">
+  <link rel="stylesheet" href="/assets/ai-coach.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">🍁 <span>CanadaCase<small>Votre parcours vers le Canada</small></span></a>
+  <a class="back-link" href="/#candidate-view">← Mon espace</a>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">CANADACASE AI COACH</p>
+    <h1>Votre correcteur intelligent d’expression écrite</h1>
+    <p>Soumettez une production TCF Canada ou TEF Canada pour recevoir une correction détaillée, comprendre vos erreurs et identifier vos priorités de progression.</p>
+    <div class="trust"><span>✓ Correction pédagogique</span><span>✓ Historique personnel</span><span>✓ TCF &amp; TEF</span></div>
+  </section>
+  <section class="panel">
+    <div id="auth-status" class="status" role="status">Vérification de votre connexion…</div>
+    <form id="writing-form" class="hidden">
+      <div class="fields">
+        <label>Examen
+          <select id="exam" required><option value="TCF Canada">TCF Canada</option><option value="TEF Canada">TEF Canada</option></select>
+        </label>
+        <label>Tâche
+          <select id="task" required><option value="TCF Canada — Tâche 1">TCF Canada — Tâche 1</option><option value="TCF Canada — Tâche 2">TCF Canada — Tâche 2</option><option value="TCF Canada — Tâche 3">TCF Canada — Tâche 3</option></select>
+        </label>
+        <label>Niveau visé
+          <select id="level" required><option>A2</option><option>B1</option><option selected>B2</option><option>C1</option><option>C2</option></select>
+        </label>
+      </div>
+      <label class="full">Consigne / sujet
+        <textarea id="prompt" rows="3" maxlength="2000" placeholder="Collez la consigne de l'exercice ou décrivez le sujet."></textarea>
+      </label>
+      <label class="full">Votre production écrite
+        <textarea id="answer" rows="12" maxlength="7000" required placeholder="Rédigez votre texte ici…"></textarea>
+      </label>
+      <div class="word-row"><span id="word-count">0 mot</span><span>7 000 caractères maximum</span></div>
+      <button id="correct-button" class="primary" type="submit">Corriger ma production</button>
+    </form>
+    <div id="login-hint" class="login-hint hidden">Connectez-vous à votre compte CanadaCase pour utiliser le correcteur et conserver votre historique. <a href="/#auth-view">Connexion / Créer un compte</a></div>
+    <p class="privacy-note">Votre production est transmise au service IA Gemini configuré côté serveur pour générer la correction, puis enregistrée dans votre espace privé. Ne saisissez pas de données personnelles sensibles dans vos textes.</p>
+  </section>
+  <section id="feedback-panel" class="panel hidden" aria-live="polite">
+    <div class="section-head"><div><p class="eyebrow">VOTRE CORRECTION</p><h2>Analyse pédagogique</h2></div><button id="print-button" class="secondary" type="button">Imprimer / PDF</button></div>
+    <p id="save-status" class="status"></p>
+    <div id="feedback-content" class="feedback-content"></div>
+  </section>
+  <section class="panel history-panel">
+    <div class="section-head"><div><p class="eyebrow">VOTRE PROGRESSION</p><h2>Mes corrections précédentes</h2></div><button id="refresh-history" class="secondary" type="button">Actualiser</button></div>
+    <p id="history-status" class="status">Connectez-vous pour consulter votre historique.</p>
+    <div id="history-list" class="history-list"></div>
+  </section>
+</main>
+<footer>CanadaCase · Les corrections et estimations sont pédagogiques. Elles ne constituent ni une note officielle ni une prédiction du résultat TEF/TCF.</footer>
+<script src="/assets/config.js"></script>
+<script src="/assets/ai-coach.js"></script>
+</body>
+</html>
