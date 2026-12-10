@@ -375,6 +375,8 @@
         '<div class="profile-dropdown hidden" id="profile-dropdown">' +
           '<div class="profile-dropdown-head"><strong>' + fullName.replace(/[<>&"]/g, "") + '</strong><span>' + String(currentUser?.email || "").replace(/[<>&"]/g, "") + '</span></div>' +
           '<button type="button" class="profile-menu-item" id="profile-security">⚙️ Paramètres et sécurité</button>' +
+          '<button type="button" class="profile-menu-item" id="share-referral">↗️ Inviter un proche</button>' +
+          '<button type="button" class="profile-menu-item" id="referral-stats">▤ Suivre mes invitations</button>' +
           '<button type="button" class="profile-menu-item" id="open-academy">✦ CanadaCase Academy</button>' +
           '<button type="button" class="profile-menu-item" id="change-workspace">↔ Changer d’espace</button>' +
           '<div class="profile-menu-divider"></div>' +
@@ -401,6 +403,40 @@
       if (!event.target.closest?.(".profile-menu-wrap")) closeMenu();
     };
     document.addEventListener("click", profileMenuCloseHandler);
+
+    $("#share-referral").onclick = async () => {
+      closeMenu();
+      const link = new URL("/", window.location.origin);
+      link.searchParams.set("ref", currentUser.id);
+      try {
+        await navigator.clipboard.writeText(link.toString());
+        showNotice("Votre lien d’invitation a été copié. Le code sera transmis lors de la création du compte.");
+      } catch (_) {
+        showNotice("Lien d’invitation : " + link.toString());
+      }
+    };
+
+    $("#referral-stats").onclick = async () => {
+      closeMenu();
+      showNotice("Chargement de vos invitations…");
+      try {
+        const { data, count, error } = await sb
+          .from("referral_signups")
+          .select("created_at", { count: "exact" })
+          .eq("referrer_user_id", currentUser.id)
+          .order("created_at", { ascending: false })
+          .limit(8);
+        if (error) throw error;
+        const total = Number(count || 0);
+        const dates = (data || []).map(row => new Intl.DateTimeFormat("fr-FR", {
+          day: "2-digit", month: "long", year: "numeric"
+        }).format(new Date(row.created_at)));
+        const detail = dates.length ? "\\nDernières inscriptions :\\n- " + dates.join("\\n- ") : "";
+        showNotice("Votre lien a généré " + total + " inscription(s) confirmée(s)." + detail);
+      } catch (error) {
+        showNotice("Le suivi des invitations est temporairement indisponible : " + (error.message || "réessayez plus tard."), true);
+      }
+    };
 
     $("#profile-security").onclick = () => {
       closeMenu();
@@ -449,7 +485,7 @@
   }
 
   function setClientSection(section) {
-    const allowed = ["dashboard", "immigration", "documents", "tracking", "language", "security"];
+    const allowed = ["dashboard", "immigration", "documents", "tracking", "assessment", "language", "security"];
     if (!allowed.includes(section)) section = "dashboard";
     candidateView.dataset.clientSection = section;
     candidateView.classList.toggle("workspace-language", section === "language");
@@ -464,6 +500,11 @@
     if (section === "language") {
       loadPublishedLanguageCourses();
       loadPublishedLanguageExercises();
+    } else if (section === "assessment") {
+      loadAssessmentHistory().catch(error => {
+        const status = $("#assessment-history-status");
+        if (status) status.textContent = "Impossible de charger vos diagnostics pour le moment. " + (error.message || "");
+      });
     } else if (section !== "security") {
       loadCandidate().catch(error => showNotice(error.message, true));
     }
@@ -570,6 +611,26 @@
     }
   }
 
+  document.querySelectorAll("[data-google-signin]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!sb) return;
+      button.disabled = true;
+      const original = button.textContent;
+      button.textContent = "Redirection vers Google…";
+      try {
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin + "/" }
+        });
+        if (error) throw error;
+      } catch (error) {
+        showNotice("Connexion Google indisponible : " + (error.message || "vérifiez la configuration du fournisseur Google dans Supabase."), true);
+        button.disabled = false;
+        button.textContent = original;
+      }
+    });
+  });
+
   // CONNEXION
   $("#login-form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -639,7 +700,8 @@
           emailRedirectTo: window.location.origin + "/",
           data: {
             full_name: val(form, "full_name"),
-            phone: val(form, "phone")
+            phone: val(form, "phone"),
+            referral_code: new URLSearchParams(window.location.search).get("ref") || null
           }
         }
       });
@@ -706,6 +768,123 @@
       button.textContent = original;
     }
   });
+
+  function escapeAssessmentHtml(value) {
+    return String(value ?? "").replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "\'":"&#39;"}[char]));
+  }
+
+  function assessmentFieldLabel(key, value) {
+    const labels = {
+      target_program:{express_entry:"Entrée express",quebec:"Québec / Arrima",study:"Études",work:"Permis de travail",visit:"Visite temporaire",family:"Parrainage familial",undecided:"Je ne sais pas encore"},
+      age_range:{under_18:"Moins de 18 ans","18_29":"18 à 29 ans","30_34":"30 à 34 ans","35_39":"35 à 39 ans","40_44":"40 à 44 ans","45_plus":"45 ans ou plus"},
+      family_status:{single:"Célibataire",married:"Marié(e)",common_law:"Conjoint(e) de fait",divorced:"Divorcé(e) / séparé(e)",widowed:"Veuf / veuve"},
+      education_level:{secondary:"Secondaire",vocational:"Formation professionnelle",college:"BTS / DUT / diplôme collégial",bachelor:"Licence / Bachelor",master:"Master / Maîtrise",doctorate:"Doctorat"},
+      credential_status:{completed:"EDE obtenue",in_progress:"EDE en cours",not_started:"Pas encore commencée",not_applicable:"Non applicable"},
+      work_experience:{none:"Aucune",under_1:"Moins d’un an","1_2":"1 à 2 ans","3_5":"3 à 5 ans","6_plus":"6 ans ou plus"},
+      work_proofs:{complete:"Justificatifs disponibles",partial:"Justificatifs partiels",missing:"Justificatifs à constituer",not_applicable:"Non applicable"},
+      language_test:{tcf:"TCF Canada",tef:"TEF Canada",ielts:"IELTS",celpip:"CELPIP",none:"Aucun test"},
+      language_result:{valid:"Résultats valides",booked:"Test réservé",preparing:"En préparation",expired:"Résultats expirés",unknown:"Niveau à évaluer",not_applicable:"Non applicable"},
+      funds_status:{ready:"Fonds et justificatifs prêts",saving:"Épargne en cours",sponsor:"Soutien financier envisagé",not_ready:"Préparation à commencer",not_applicable:"Non applicable"},
+      timeline:{"0_6":"Dans les 6 prochains mois","6_12":"Dans 6 à 12 mois","12_plus":"Dans plus d’un an",exploring:"Exploration"}
+    };
+    const fieldNames = {age_range:"Tranche d’âge",residence_country:"Pays de résidence",family_status:"Situation familiale",target_program:"Projet principal",education_level:"Plus haut diplôme",credential_status:"Évaluation des diplômes",work_experience:"Expérience professionnelle",work_proofs:"Justificatifs professionnels",language_test:"Test de langue",language_result:"Résultat linguistique",funds_status:"Préparation financière",timeline:"Calendrier envisagé"};
+    return {label:fieldNames[key] || key,value:labels[key]?.[value] || value || "Non renseigné"};
+  }
+
+  function printAssessmentRecord(record) {
+    const rows = Object.entries(record.answers || {}).map(([key,value]) => {
+      const field = assessmentFieldLabel(key,value);
+      return "<tr><th>"+escapeAssessmentHtml(field.label)+"</th><td>"+escapeAssessmentHtml(String(field.value))+"</td></tr>";
+    }).join("");
+    const actions = (record.result?.actions || []).map(item => "<li><strong>"+escapeAssessmentHtml(item[0])+"</strong><p>"+escapeAssessmentHtml(item[1])+"</p></li>").join("");
+    const popup = window.open("", "_blank");
+    if (!popup) { showNotice("Autorisez les fenêtres contextuelles pour imprimer votre bilan.", true); return; }
+    popup.document.write("<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Bilan CanadaCase</title><style>body{font:15px/1.6 Arial,sans-serif;color:#243b53;max-width:850px;margin:35px auto;padding:0 20px}h1,h2{color:#102a43}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid #d9e2ec}th{width:38%}li{margin-bottom:14px}.note{font-size:12px;color:#627d98}</style></head><body><p><b>🍁 CanadaCase</b></p><h1>Votre feuille de route immigration</h1><p>Projet : "+escapeAssessmentHtml(String(assessmentFieldLabel("target_program",record.answers?.target_program).value))+"</p><p>Date : "+escapeAssessmentHtml(new Date(record.created_at).toLocaleDateString("fr-FR"))+"</p><h2>Informations déclarées</h2><table>"+rows+"</table><h2>Vos prochaines étapes</h2><ol>"+actions+"</ol><p class=\"note\">Bilan indicatif fondé sur les réponses déclarées. Il ne calcule pas les points CRS et ne confirme pas l’admissibilité. Vérifiez les critères auprès des autorités officielles.</p></body></html>");
+    popup.document.close();
+    popup.focus();
+    popup.print();
+  }
+
+
+  async function transferAssessmentToCase(record) {
+    const form = $("#candidate-form");
+    if (!form || !currentUser || !activeCaseId) {
+      showNotice("Ouvrez d’abord votre espace Immigration et sélectionnez un dossier.", true);
+      return;
+    }
+    const a = record?.answers || {};
+    const map = {
+      country: a.residence_country || "",
+      education_level: ({secondary:"Secondaire",vocational:"Formation professionnelle",college:"BTS / DUT / diplôme collégial",bachelor:"Licence / Bachelor",master:"Master / Maîtrise",doctorate:"Doctorat"})[a.education_level] || "",
+      marital_status: ({single:"Célibataire",married:"Marié(e)",common_law:"Conjoint de fait",divorced:"Divorcé(e)",widowed:"Veuf/Veuve"})[a.family_status] || "",
+      ede_done: ({completed:"yes",in_progress:"pending",not_started:"no"})[a.credential_status] || "",
+      french_test: ({tcf:"TCF Canada",tef:"TEF Canada"})[a.language_test] || ""
+    };
+    const changed = [];
+    Object.entries(map).forEach(([name,value]) => {
+      const field = form.elements[name];
+      if (!field || !value || String(field.value || "").trim()) return;
+      field.value = value;
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+      changed.push(name);
+    });
+    if (["tcf","tef"].includes(a.language_test)) {
+      const field = form.elements.french_test_taken;
+      if (field && !String(field.value || "").trim()) {
+        field.value = "yes";
+        field.dispatchEvent(new Event("change",{bubbles:true}));
+        changed.push("french_test_taken");
+      }
+    }
+    if (!changed.length) {
+      showNotice("Aucun champ vide compatible trouvé. Les informations déjà présentes ont été conservées.");
+      return;
+    }
+    try {
+      await persistCandidateForm({silent:false});
+    } catch (error) {
+      showNotice("Le préremplissage est prêt mais sa sauvegarde a échoué. Ne quittez pas cette page ; réessayez après vérification de votre connexion.", true);
+      return;
+    }
+    setClientSection("immigration");
+    showNotice(changed.length+" champ(s) vide(s) prérempli(s) et enregistrés. Vos réponses existantes n’ont pas été remplacées ; vérifiez le dossier avant de continuer.");
+    form.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  async function loadAssessmentHistory() {
+    const status = $("#assessment-history-status");
+    const host = $("#assessment-history-list");
+    if (!status || !host || !currentUser) return;
+    status.textContent = "Chargement de vos diagnostics…";
+    host.replaceChildren();
+    const {data,error} = await sb.from("profile_assessments").select("id,assessment_type,status,answers,result,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+    if (error) throw error;
+    if (!data?.length) {
+      status.textContent = "Vous n’avez pas encore enregistré de diagnostic.";
+      const link=document.createElement("a");link.href="/assessment.html";link.className="primary assessment-new-link";link.textContent="Faire mon premier diagnostic";host.append(link);
+      return;
+    }
+    status.textContent = data.length+" diagnostic(s) enregistré(s).";
+    data.forEach(record => {
+      const card=document.createElement("article");card.className="assessment-history-card";
+      const top=document.createElement("div");top.className="assessment-history-card-top";
+      const title=document.createElement("strong");title.textContent="Diagnostic immigration";
+      const date=document.createElement("time");date.dateTime=record.created_at;date.textContent=new Date(record.created_at).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"});top.append(title,date);
+      const meta=document.createElement("p");meta.className="muted small";meta.textContent=String(assessmentFieldLabel("target_program",record.answers?.target_program).value)+" · "+String(record.result?.completion ?? 0)+" % des informations renseignées";
+      const details=document.createElement("details");details.className="assessment-history-details";
+      const summary=document.createElement("summary");summary.textContent="Consulter les réponses et les prochaines étapes";
+      const content=document.createElement("div");content.className="assessment-history-detail-content";
+      const heading=document.createElement("h3");heading.textContent="Vos réponses";content.append(heading);
+      Object.entries(record.answers || {}).forEach(([key,value])=>{const field=assessmentFieldLabel(key,value);const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=field.label+" : ";p.append(strong,document.createTextNode(String(field.value)));content.append(p);});
+      const actionHeading=document.createElement("h3");actionHeading.textContent="Prochaines étapes";content.append(actionHeading);
+      (record.result?.actions || []).forEach(item=>{const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=String(item[0])+" — ";p.append(strong,document.createTextNode(String(item[1])));content.append(p);});
+      details.append(summary,content);
+      const actions=document.createElement("div");actions.className="assessment-history-actions";
+      const print=document.createElement("button");print.type="button";print.className="secondary";print.textContent="Imprimer / PDF";print.addEventListener("click",()=>printAssessmentRecord(record));
+      const transfer=document.createElement("button");transfer.type="button";transfer.className="secondary";transfer.textContent="Préremplir mon dossier";transfer.addEventListener("click",()=>transferAssessmentToCase(record));
+      actions.append(print,transfer);card.append(top,meta,details,actions);host.append(card);
+    });
+  }
 
   async function loadCandidate() {
     const { data, error } = await sb
@@ -1128,9 +1307,9 @@
       showNotice("Autorisez les fenêtres surgissantes pour CanadaCase, puis réessayez.", true);
       return;
     }
-    const body = sections.map(([title, value]) => "<section><h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(value).replace(/\n/g, "<br>") + "</p></section>").join("");
+    const body = sections.map(([title, value]) => "<section><h2>" + escapeAssessmentHtml(title) + "</h2><p>" + escapeAssessmentHtml(value).replace(/\n/g, "<br>") + "</p></section>").join("");
     win.document.open();
-    win.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résultats TCF TEF - CanadaCase</title><style>body{font:14px/1.6 system-ui,sans-serif;color:#243b53;margin:28px}h1{color:#102a43}h2{font-size:17px;color:#1769aa;border-bottom:1px solid #d9e2ec;padding-bottom:6px}section{margin:24px 0;break-inside:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere}@page{size:A4;margin:15mm}</style></head><body><h1>CanadaCase — Relevé de préparation linguistique</h1><p><strong>Examen :</strong> '+escapeHtml(exam)+'<br><strong>Compétence :</strong> '+escapeHtml(skill)+'<br><strong>Niveau :</strong> '+escapeHtml(level)+'<br><strong>Date :</strong> '+new Date().toLocaleString("fr-FR")+'</p>'+body+'</body></html>');
+    win.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résultats TCF TEF - CanadaCase</title><style>body{font:14px/1.6 system-ui,sans-serif;color:#243b53;margin:28px}h1{color:#102a43}h2{font-size:17px;color:#1769aa;border-bottom:1px solid #d9e2ec;padding-bottom:6px}section{margin:24px 0;break-inside:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere}@page{size:A4;margin:15mm}</style></head><body><h1>CanadaCase — Relevé de préparation linguistique</h1><p><strong>Examen :</strong> '+escapeAssessmentHtml(exam)+'<br><strong>Compétence :</strong> '+escapeAssessmentHtml(skill)+'<br><strong>Niveau :</strong> '+escapeAssessmentHtml(level)+'<br><strong>Date :</strong> '+new Date().toLocaleString("fr-FR")+'</p>'+body+'</body></html>');
     win.document.close();
     win.onload = () => { win.focus(); window.setTimeout(() => win.print(), 500); };
   });

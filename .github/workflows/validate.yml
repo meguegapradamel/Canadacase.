@@ -543,3 +543,48 @@ jobs:
           }
           console.log('Phase 13-16 migration files and release reports are present and include key controls');
           NODE
+
+      - name: Check immigration readiness assessment
+        run: |
+          node --check assets/assessment.js
+          node --check assets/app.js
+          node <<'NODE'
+          const fs = require('fs');
+          const dashboard = fs.readFileSync('index.html', 'utf8');
+          const app = fs.readFileSync('assets/app.js', 'utf8');
+          const styles = fs.readFileSync('assets/style.css', 'utf8');
+          for (const marker of ['data-client-nav="assessment"', 'id="client-assessments"', 'id="assessment-history-list"', 'data-client-section="assessment"']) {
+            if (!dashboard.includes(marker)) throw new Error('Candidate dashboard assessment history missing: ' + marker);
+          }
+          for (const marker of ['loadAssessmentHistory', 'profile_assessments', 'printAssessmentRecord']) {
+            if (!app.includes(marker)) throw new Error('Candidate assessment history behavior missing: ' + marker);
+          }
+          if (!styles.includes('data-client-section="assessment"') || !styles.includes('.assessment-history-card')) throw new Error('Assessment history styles or visibility selector missing');
+
+          const html = fs.readFileSync('assessment.html', 'utf8');
+          const js = fs.readFileSync('assets/assessment.js', 'utf8');
+          const css = fs.readFileSync('assets/assessment.css', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261210160000_profile_assessments.sql', 'utf8');
+          const home = fs.readFileSync('index.html', 'utf8');
+          const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+          for (const marker of ['assessment-form', 'data-step="0"', 'data-step="1"', 'data-step="2"', 'assets/assessment.js', 'assets/config.js']) {
+            if (!html.includes(marker)) throw new Error('Assessment page missing: ' + marker);
+          }
+          for (const marker of ['profile_assessments', 'auth.getUser()', 'client.from("profile_assessments").insert', 'makeReport', 'window.print()']) {
+            if (!js.includes(marker)) throw new Error('Assessment flow missing: ' + marker);
+          }
+          for (const marker of ['enable row level security', 'to authenticated', 'auth.uid()', 'grant select, insert, update, delete', 'revoke all']) {
+            if (!sql.toLowerCase().includes(marker)) throw new Error('Assessment database security missing: ' + marker);
+          }
+          if (!home.includes('/assessment.html') || !sitemap.includes('/assessment.html')) throw new Error('Assessment discovery link or sitemap entry missing');
+          if (!css.includes('@media(max-width:620px)')) throw new Error('Assessment mobile layout missing');
+          const referralMigration = fs.readFileSync('supabase/migrations/20261210170000_referral_tracking.sql', 'utf8');
+          for (const marker of ['referral_signups', 'enable row level security', 'referral_signups_referrer_read', 'auth.uid()', 'private.capture_referral_signup', 'on_auth_user_referral_signup', 'revoke all on function', 'on conflict (referred_user_id) do nothing']) {
+            if (!referralMigration.toLowerCase().includes(marker.toLowerCase())) throw new Error('Referral migration missing security/behavior: ' + marker);
+          }
+          for (const marker of ['referral_code:', 'referral_signups', 'referral-stats', 'share-referral']) {
+            if (!app.includes(marker)) throw new Error('Referral UI/registration capture missing: ' + marker);
+          }
+          if (!home.includes('assets/app.js?v=20261210-referrals-01')) throw new Error('Referral UI cache version is stale');
+          console.log('Immigration readiness assessment, private persistence, referral attribution and referral history validated');
+          NODE

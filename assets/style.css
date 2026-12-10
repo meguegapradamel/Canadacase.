@@ -509,6 +509,7 @@
 #candidate-view[data-client-section="documents"]>[data-client-section]:not([data-client-section="documents"]),
 #candidate-view[data-client-section="tracking"]>[data-client-section]:not([data-client-section="tracking"]),
 #candidate-view[data-client-section="language"]>[data-client-section]:not([data-client-section="language"]),
+#candidate-view[data-client-section="assessment"]>[data-client-section]:not([data-client-section="assessment"]),
 #candidate-view[data-client-section="security"]>[data-client-section]:not([data-client-section="security"]){display:none!important}
 #candidate-view[data-client-section="dashboard"]>#client-dashboard{display:block!important}
 #candidate-view[data-client-section="language"]>#language-training{display:block!important}
@@ -694,3 +695,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 footer{border-color:#e4eaf2}
 @media(max-width:800px){.topbar{height:70px;padding-inline:14px}.brand{font-size:20px}.brand-mark{width:42px;height:42px}.shell{margin:18px auto;padding-inline:14px}.hero{padding:27px 22px;border-radius:18px}.hero h1{font-size:35px}.public-discovery-links{gap:7px}.public-discovery-links a{font-size:12px;padding:8px 10px}.workspace-card{min-height:220px}}
 @media(max-width:520px){.brand small{font-size:9px}.landing-intro{text-align:left;padding-inline:5px}.landing-intro h1{font-size:36px}.workspace-card{padding:22px}.client-dashboard-grid{grid-template-columns:1fr}}
+
+/* CanadaCase saved immigration assessment history */
+.candidate-assessments{margin-top:0}
+.assessment-history-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}
+.assessment-history-heading h2{margin:0 0 6px;color:var(--navy)}
+.assessment-history-heading p{max-width:650px}
+.assessment-new-link{white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:800;font-size:13px}
+.assessment-history-status{padding:12px 0;color:var(--muted);font-size:13px}
+.assessment-history-list{display:grid;gap:13px}
+.assessment-history-card{border:1px solid var(--line);border-radius:12px;padding:17px;background:#fff}
+.assessment-history-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.assessment-history-card-top strong{color:var(--navy)}
+.assessment-history-card-top time{font-size:12px;color:var(--muted)}
+.assessment-history-card>p{margin:6px 0 12px}
+.assessment-history-details{border-top:1px solid var(--line);padding-top:11px}
+.assessment-history-details summary{cursor:pointer;color:var(--blue);font-weight:750;font-size:13px}
+.assessment-history-detail-content{padding:10px 4px;color:var(--ink);font-size:13px}
+.assessment-history-detail-content h3{font-size:14px;color:var(--navy);margin:14px 0 7px}
+.assessment-history-detail-content p{margin:6px 0}
+.assessment-history-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.assessment-history-actions button{font-size:13px}
+@media(max-width:620px){.assessment-history-heading{flex-direction:column}.assessment-new-link{width:100%}.assessment-history-card-top{align-items:flex-start;flex-direction:column;gap:3px}}
