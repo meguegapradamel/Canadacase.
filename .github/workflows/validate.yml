@@ -21,17 +21,6 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const dashboard = fs.readFileSync('index.html', 'utf8');
-          const app = fs.readFileSync('assets/app.js', 'utf8');
-          const styles = fs.readFileSync('assets/style.css', 'utf8');
-          for (const marker of ['data-client-nav="assessment"', 'id="client-assessments"', 'id="assessment-history-list"', 'data-client-section="assessment"']) {
-            if (!dashboard.includes(marker)) throw new Error('Candidate dashboard assessment history missing: ' + marker);
-          }
-          for (const marker of ['loadAssessmentHistory', 'profile_assessments', 'printAssessmentRecord']) {
-            if (!app.includes(marker)) throw new Error('Candidate assessment history behavior missing: ' + marker);
-          }
-          if (!styles.includes('data-client-section="assessment"') || !styles.includes('.assessment-history-card')) throw new Error('Assessment history styles or visibility selector missing');
-
           const app = fs.readFileSync('assets/app.js', 'utf8');
           const html = fs.readFileSync('index.html', 'utf8');
           const css = fs.readFileSync('assets/style.css', 'utf8');
@@ -561,6 +550,17 @@ jobs:
           node --check assets/app.js
           node <<'NODE'
           const fs = require('fs');
+          const dashboard = fs.readFileSync('index.html', 'utf8');
+          const app = fs.readFileSync('assets/app.js', 'utf8');
+          const styles = fs.readFileSync('assets/style.css', 'utf8');
+          for (const marker of ['data-client-nav="assessment"', 'id="client-assessments"', 'id="assessment-history-list"', 'data-client-section="assessment"']) {
+            if (!dashboard.includes(marker)) throw new Error('Candidate dashboard assessment history missing: ' + marker);
+          }
+          for (const marker of ['loadAssessmentHistory', 'profile_assessments', 'printAssessmentRecord']) {
+            if (!app.includes(marker)) throw new Error('Candidate assessment history behavior missing: ' + marker);
+          }
+          if (!styles.includes('data-client-section="assessment"') || !styles.includes('.assessment-history-card')) throw new Error('Assessment history styles or visibility selector missing');
+
           const html = fs.readFileSync('assessment.html', 'utf8');
           const js = fs.readFileSync('assets/assessment.js', 'utf8');
           const css = fs.readFileSync('assets/assessment.css', 'utf8');
