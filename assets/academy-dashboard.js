@@ -7,7 +7,7 @@
   }
   const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
   let user=null,profile=null,roles=[],isAdmin=false,isTrainer=false;
-  let goals=[],events=[],enrollments=[],courses=[],progress=[],attempts=[],submissions=[],assignments=[],lessonTotals={};
+  let goals=[],events=[],enrollments=[],courses=[],progress=[],attempts=[],mockAttempts=[],mockExams=[],submissions=[],assignments=[],lessonTotals={};
   const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const safeDate=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});};
   const dateInput=v=>{const d=new Date(v);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16);};
@@ -65,14 +65,16 @@
       attempts=[];progress=[];
       return;
     }
-    const [en,coursesResult,att,subs]=await Promise.all([
+    const [en,coursesResult,att,subs,mockAtt,mockExamResult]=await Promise.all([
       sb.from("academy_enrollments").select("id,course_id,status,enrolled_at,completed_at").eq("learner_id",user.id).order("enrolled_at",{ascending:false}),
       sb.from("academy_courses").select("id,title,summary,status,estimated_minutes,language_code,level_code").order("created_at",{ascending:false}).limit(100),
       sb.from("academy_quiz_attempts").select("id,lesson_id,score,max_score,submitted_at").eq("learner_id",user.id).order("submitted_at",{ascending:false}),
-      sb.from("academy_submissions").select("id,assignment_id,status,score,feedback,submitted_at,graded_at").eq("learner_id",user.id).order("submitted_at",{ascending:false})
+      sb.from("academy_submissions").select("id,assignment_id,status,score,feedback,submitted_at,graded_at").eq("learner_id",user.id).order("submitted_at",{ascending:false}),
+      sb.from("academy_mock_exam_attempts").select("id,exam_id,attempt_number,status,submitted_at,score,max_score,percentage,feedback_summary,created_at").eq("learner_id",user.id).order("created_at",{ascending:false}).limit(20),
+      sb.from("academy_mock_exams").select("id,title,exam_type").eq("status","published")
     ]);
-    for(const x of [en,coursesResult,att,subs])if(x.error)throw x.error;
-    enrollments=en.data||[];courses=coursesResult.data||[];attempts=att.data||[];submissions=subs.data||[];
+    for(const x of [en,coursesResult,att,subs,mockAtt,mockExamResult])if(x.error)throw x.error;
+    enrollments=en.data||[];courses=coursesResult.data||[];attempts=att.data||[];submissions=subs.data||[];mockAttempts=mockAtt.data||[];mockExams=mockExamResult.data||[];
     const enids=enrollments.map(x=>x.id);
     if(enids.length){
       const p=await sb.from("academy_lesson_progress").select("id,enrollment_id,lesson_id,status,completed_at").in("enrollment_id",enids);
@@ -123,7 +125,12 @@
     const startGuide=gettingStarted
       ? '<section class="dashboard-start"><div><p class="eyebrow">VOTRE PREMIÈRE ÉTAPE</p><h2>Commençons par choisir votre formation.</h2><p>Vous n’avez pas encore de formation active. Parcourez le catalogue, choisissez votre parcours TEF/TCF ou une autre formation, puis retrouvez tout votre suivi ici.</p><a class="primary" href="academy-catalog.html">Choisir ma formation →</a></div><div class="dashboard-start-steps"><span><b>1</b> Choisir un cours</span><span><b>2</b> S’inscrire ou activer l’accès</span><span><b>3</b> Suivre mes progrès ici</span></div></section>'
       : '';
+    const examRows=mockAttempts.slice(0,8).map(a=>{const exam=mockExams.find(x=>x.id===a.exam_id);const pending=["awaiting_review","submitted","in_review"].includes(a.status)||a.percentage===null;const result=pending?"Correction en attente":Number(a.percentage).toFixed(1)+" %";return '<div class="dashboard-row"><div><strong>'+esc(exam?.title||"Examen blanc")+'</strong><small>Tentative '+Number(a.attempt_number||1)+' · '+safeDate(a.submitted_at||a.created_at)+'</small></div><span class="dashboard-chip '+(pending?"warn":Number(a.percentage)>=60?"ok":"")+'">'+esc(result)+'</span></div>';}).join("")||'<div class="dashboard-empty">Aucun examen blanc terminé. Lancez une simulation pour commencer à mesurer votre progression.</div>';
+    const scored=mockAttempts.filter(a=>a.percentage!==null&&a.percentage!==undefined);
+    const best=mockExams.map(exam=>({exam,best:scored.filter(a=>a.exam_id===exam.id).reduce((m,a)=>Math.max(m,Number(a.percentage)||0),-1)})).filter(x=>x.best>=0).sort((a,b)=>b.best-a.best);
+    const bestRows=best.slice(0,4).map(x=>'<div class="dashboard-row"><div><strong>'+esc(x.exam.title)+'</strong><small>Meilleur résultat enregistré</small></div><strong>'+x.best.toFixed(1)+' %</strong></div>').join("");
     return startGuide+'<section class="dashboard-stats">'+stat("Formations actives",active.length,""+done.length+" terminée(s)")+stat("Leçons terminées",completed,"sur "+total+" suivies")+stat("Moyenne des quiz",quizCount?avg+" %":"—",quizCount+" tentative(s)")+stat("Temps cette semaine",mins(weekMinutes),"objectif hebdomadaire calculé sur vos séances terminées")+'</section>'+
+      '<section class="dashboard-panel"><div class="dashboard-section-head"><div><h2>Mes examens blancs</h2><p>Résultats issus de vos simulations CanadaCase, avec suivi des corrections.</p></div><a href="academy-exams.html">Ouvrir les examens</a></div><div class="dashboard-columns"><div><h3>Dernières tentatives</h3>'+examRows+'</div><div><h3>Mes meilleurs scores</h3>'+(bestRows||'<p class="dashboard-muted">Vos meilleurs résultats apparaîtront après une correction complète.</p>')+'</div></div></section>'+
       '<div class="dashboard-columns"><section class="dashboard-panel"><div class="dashboard-section-head"><div><h2>Mes formations</h2><p>Reprenez votre apprentissage là où vous l’avez laissé.</p></div><a href="academy-catalog.html">Catalogue</a></div>'+courseCards+'</section>'+
       '<section class="dashboard-panel"><h2>Mes devoirs</h2><p>Consultez les retours de vos formateurs.</p>'+subRows+'</section></div>'+
       '<div class="dashboard-columns"><section class="dashboard-panel"><h2>Mes objectifs</h2><p>Définissez une cible et un rythme de travail réaliste.</p>'+goalForm()+goalList()+'</section>'+
