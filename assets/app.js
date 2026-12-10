@@ -376,6 +376,7 @@
           '<div class="profile-dropdown-head"><strong>' + fullName.replace(/[<>&"]/g, "") + '</strong><span>' + String(currentUser?.email || "").replace(/[<>&"]/g, "") + '</span></div>' +
           '<button type="button" class="profile-menu-item" id="profile-security">⚙️ Paramètres et sécurité</button>' +
           '<button type="button" class="profile-menu-item" id="share-referral">↗️ Inviter un proche</button>' +
+          '<button type="button" class="profile-menu-item" id="referral-stats">▤ Suivre mes invitations</button>' +
           '<button type="button" class="profile-menu-item" id="open-academy">✦ CanadaCase Academy</button>' +
           '<button type="button" class="profile-menu-item" id="change-workspace">↔ Changer d’espace</button>' +
           '<div class="profile-menu-divider"></div>' +
@@ -412,6 +413,28 @@
         showNotice("Votre lien d’invitation a été copié. Le code sera transmis lors de la création du compte.");
       } catch (_) {
         showNotice("Lien d’invitation : " + link.toString());
+      }
+    };
+
+    $("#referral-stats").onclick = async () => {
+      closeMenu();
+      showNotice("Chargement de vos invitations…");
+      try {
+        const { data, count, error } = await sb
+          .from("referral_signups")
+          .select("created_at", { count: "exact" })
+          .eq("referrer_user_id", currentUser.id)
+          .order("created_at", { ascending: false })
+          .limit(8);
+        if (error) throw error;
+        const total = Number(count || 0);
+        const dates = (data || []).map(row => new Intl.DateTimeFormat("fr-FR", {
+          day: "2-digit", month: "long", year: "numeric"
+        }).format(new Date(row.created_at)));
+        const detail = dates.length ? "\\nDernières inscriptions :\\n- " + dates.join("\\n- ") : "";
+        showNotice("Votre lien a généré " + total + " inscription(s) confirmée(s)." + detail);
+      } catch (error) {
+        showNotice("Le suivi des invitations est temporairement indisponible : " + (error.message || "réessayez plus tard."), true);
       }
     };
 
