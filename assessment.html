@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>Diagnostic préparatoire immigration Canada | CanadaCase</title>
+<meta name="description" content="Faites le point sur votre projet d’immigration au Canada et obtenez une feuille de route préparatoire personnalisée avec CanadaCase.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://canadacase.meguegap.workers.dev/assessment.html">
+<link rel="stylesheet" href="/assets/assessment.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar"><a href="/" class="brand">🍁 <span>CanadaCase<small>Votre parcours vers le Canada</small></span></a><a class="back" href="/immigration-canada.html">← Immigration Canada</a></header>
+<main class="wrap">
+<section class="intro">
+<p class="eyebrow">BILAN PRÉPARATOIRE PERSONNALISÉ</p>
+<h1>Où en êtes-vous dans votre projet d’immigration ?</h1>
+<p>Répondez à quelques questions pour identifier les informations à compléter et les prochaines démarches à préparer. Le bilan est indicatif : il ne calcule pas votre score CRS et ne constitue pas une décision d’admissibilité.</p>
+<div class="trust-row"><span>✓ Gratuit</span><span>✓ Progressif</span><span>✓ Données privées après connexion</span></div>
+</section>
+<form id="assessment-form" class="panel">
+<div class="progress-head"><span id="step-label">Étape 1 sur 3 · Votre profil</span><strong id="progress-percent">0 %</strong></div><div class="progress"><span id="progress-bar"></span></div>
+<section class="step active" data-step="0">
+<div class="section-heading"><span>01</span><div><h2>Votre profil</h2><p>Ces éléments permettent de situer votre projet.</p></div></div>
+<div class="fields">
+<label>Votre tranche d’âge<select name="age_range" required><option value="">Choisir</option><option value="under_18">Moins de 18 ans</option><option value="18_29">18 à 29 ans</option><option value="30_34">30 à 34 ans</option><option value="35_39">35 à 39 ans</option><option value="40_44">40 à 44 ans</option><option value="45_plus">45 ans ou plus</option></select></label>
+<label>Pays de résidence actuel<input name="residence_country" required maxlength="80" placeholder="Ex. Cameroun"></label>
+<label>Situation familiale<select name="family_status" required><option value="">Choisir</option><option value="single">Célibataire</option><option value="married">Marié(e)</option><option value="common_law">Conjoint(e) de fait</option><option value="divorced">Divorcé(e) / séparé(e)</option><option value="widowed">Veuf / veuve</option></select></label>
+<label>Votre projet principal<select name="target_program" required><option value="">Choisir</option><option value="express_entry">Entrée express</option><option value="quebec">Québec / Arrima</option><option value="study">Études au Canada</option><option value="work">Permis de travail</option><option value="visit">Visite temporaire</option><option value="family">Parrainage familial</option><option value="undecided">Je ne sais pas encore</option></select></label>
+</div>
+</section>
+<section class="step" data-step="1">
+<div class="section-heading"><span>02</span><div><h2>Études et expérience</h2><p>Indiquez votre niveau et votre parcours professionnel.</p></div></div>
+<div class="fields">
+<label>Plus haut diplôme obtenu<select name="education_level" required><option value="">Choisir</option><option value="secondary">Secondaire</option><option value="vocational">Formation professionnelle / technique</option><option value="college">BTS / DUT / diplôme collégial</option><option value="bachelor">Licence / Bachelor</option><option value="master">Master / Maîtrise</option><option value="doctorate">Doctorat</option></select></label>
+<label>Évaluation des diplômes (EDE)<select name="credential_status" required><option value="">Choisir</option><option value="completed">Déjà obtenue</option><option value="in_progress">En cours</option><option value="not_started">Pas encore commencée</option><option value="not_applicable">Non applicable à mon projet</option></select></label>
+<label>Expérience professionnelle qualifiée<select name="work_experience" required><option value="">Choisir</option><option value="none">Aucune</option><option value="under_1">Moins d’un an</option><option value="1_2">1 à 2 ans</option><option value="3_5">3 à 5 ans</option><option value="6_plus">6 ans ou plus</option></select></label>
+<label>Votre expérience est-elle documentée ?<select name="work_proofs" required><option value="">Choisir</option><option value="complete">Contrats, attestations et preuves disponibles</option><option value="partial">Quelques justificatifs disponibles</option><option value="missing">Justificatifs insuffisants ou absents</option><option value="not_applicable">Non applicable</option></select></label>
+</div>
+</section>
+<section class="step" data-step="2">
+<div class="section-heading"><span>03</span><div><h2>Langues et préparation financière</h2><p>Faites le point sur vos tests et les ressources prévues.</p></div></div>
+<div class="fields">
+<label>Test de langue<select name="language_test" required><option value="">Choisir</option><option value="tcf">TCF Canada</option><option value="tef">TEF Canada</option><option value="ielts">IELTS</option><option value="celpip">CELPIP</option><option value="none">Aucun test passé</option></select></label>
+<label>Résultat du test<select name="language_result" required><option value="">Choisir</option><option value="valid">Résultats valides disponibles</option><option value="booked">Test réservé</option><option value="preparing">En préparation</option><option value="expired">Résultats expirés</option><option value="unknown">Je ne connais pas mon niveau</option><option value="not_applicable">Non applicable à mon projet</option></select></label>
+<label>Préparation des fonds<select name="funds_status" required><option value="">Choisir</option><option value="ready">Fonds disponibles et justificatifs prêts</option><option value="saving">Épargne en cours</option><option value="sponsor">Soutien financier d’un tiers envisagé</option><option value="not_ready">Pas encore préparée</option><option value="not_applicable">Non applicable à mon projet</option></select></label>
+<label>Quand souhaitez-vous avancer ?<select name="timeline" required><option value="">Choisir</option><option value="0_6">Dans les 6 prochains mois</option><option value="6_12">Dans 6 à 12 mois</option><option value="12_plus">Dans plus d’un an</option><option value="exploring">Je suis encore en exploration</option></select></label>
+</div>
+<p class="privacy-note">Ne saisissez pas de numéro de passeport, de coordonnées bancaires ou de données sensibles dans ce diagnostic.</p>
+</section>
+<div class="form-actions"><button type="button" id="previous" class="secondary" disabled>Précédent</button><button type="button" id="next" class="primary">Continuer</button><button type="submit" id="finish" class="primary hidden">Voir mon bilan</button></div>
+</form>
+<section id="result" class="panel result hidden" aria-live="polite">
+<p class="eyebrow">VOTRE FEUILLE DE ROUTE</p><h2 id="result-title">Votre bilan préparatoire</h2><p id="result-summary" class="muted"></p>
+<div class="result-metrics"><div><strong id="completion-score">0 %</strong><span>Informations renseignées</span></div><div><strong id="action-count">0</strong><span>Actions à préparer</span></div></div>
+<h3>Vos prochaines étapes</h3><ol id="action-list" class="action-list"></ol>
+<p class="disclaimer">Ce bilan mesure uniquement le niveau de préparation des informations déclarées. Il ne calcule pas les points CRS, ne confirme pas l’admissibilité à un programme et ne prédit pas une invitation, un permis ou un visa. Vérifiez toujours les critères et les montants applicables sur les sites officiels du gouvernement du Canada.</p>
+<div class="result-actions"><button id="save-assessment" class="primary">Enregistrer dans mon espace</button><button id="print-assessment" class="secondary">Imprimer / PDF</button><a class="secondary link-button" href="/#auth-view">Créer un compte / Connexion</a></div>
+<p id="save-status" class="save-status" role="status"></p>
+</section>
+</main>
+<footer>CanadaCase · Un outil d’orientation et d’organisation documentaire, pas une autorité d’immigration.</footer>
+<script src="/assets/config.js"></script><script src="/assets/assessment.js"></script>
+</body></html>
