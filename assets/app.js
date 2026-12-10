@@ -375,6 +375,7 @@
         '<div class="profile-dropdown hidden" id="profile-dropdown">' +
           '<div class="profile-dropdown-head"><strong>' + fullName.replace(/[<>&"]/g, "") + '</strong><span>' + String(currentUser?.email || "").replace(/[<>&"]/g, "") + '</span></div>' +
           '<button type="button" class="profile-menu-item" id="profile-security">⚙️ Paramètres et sécurité</button>' +
+          '<button type="button" class="profile-menu-item" id="share-referral">↗️ Inviter un proche</button>' +
           '<button type="button" class="profile-menu-item" id="open-academy">✦ CanadaCase Academy</button>' +
           '<button type="button" class="profile-menu-item" id="change-workspace">↔ Changer d’espace</button>' +
           '<div class="profile-menu-divider"></div>' +
@@ -401,6 +402,18 @@
       if (!event.target.closest?.(".profile-menu-wrap")) closeMenu();
     };
     document.addEventListener("click", profileMenuCloseHandler);
+
+    $("#share-referral").onclick = async () => {
+      closeMenu();
+      const link = new URL("/", window.location.origin);
+      link.searchParams.set("ref", currentUser.id);
+      try {
+        await navigator.clipboard.writeText(link.toString());
+        showNotice("Votre lien d’invitation a été copié. Le code sera transmis lors de la création du compte.");
+      } catch (_) {
+        showNotice("Lien d’invitation : " + link.toString());
+      }
+    };
 
     $("#profile-security").onclick = () => {
       closeMenu();
@@ -575,6 +588,26 @@
     }
   }
 
+  document.querySelectorAll("[data-google-signin]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!sb) return;
+      button.disabled = true;
+      const original = button.textContent;
+      button.textContent = "Redirection vers Google…";
+      try {
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin + "/" }
+        });
+        if (error) throw error;
+      } catch (error) {
+        showNotice("Connexion Google indisponible : " + (error.message || "vérifiez la configuration du fournisseur Google dans Supabase."), true);
+        button.disabled = false;
+        button.textContent = original;
+      }
+    });
+  });
+
   // CONNEXION
   $("#login-form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -644,7 +677,8 @@
           emailRedirectTo: window.location.origin + "/",
           data: {
             full_name: val(form, "full_name"),
-            phone: val(form, "phone")
+            phone: val(form, "phone"),
+            referral_code: new URLSearchParams(window.location.search).get("ref") || null
           }
         }
       });
