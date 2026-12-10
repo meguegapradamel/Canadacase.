@@ -578,5 +578,13 @@ jobs:
           }
           if (!home.includes('/assessment.html') || !sitemap.includes('/assessment.html')) throw new Error('Assessment discovery link or sitemap entry missing');
           if (!css.includes('@media(max-width:620px)')) throw new Error('Assessment mobile layout missing');
-          console.log('Immigration readiness assessment page, script, mobile styles, private persistence and discovery links validated');
+          const referralMigration = fs.readFileSync('supabase/migrations/20261210170000_referral_tracking.sql', 'utf8');
+          for (const marker of ['referral_signups', 'enable row level security', 'referral_signups_referrer_read', 'auth.uid()', 'private.capture_referral_signup', 'on_auth_user_referral_signup', 'revoke all on function', 'on conflict (referred_user_id) do nothing']) {
+            if (!referralMigration.toLowerCase().includes(marker.toLowerCase())) throw new Error('Referral migration missing security/behavior: ' + marker);
+          }
+          for (const marker of ['referral_code:', 'referral_signups', 'referral-stats', 'share-referral']) {
+            if (!app.includes(marker)) throw new Error('Referral UI/registration capture missing: ' + marker);
+          }
+          if (!html.includes('assets/app.js?v=20261210-referrals-01')) throw new Error('Referral UI cache version is stale');
+          console.log('Immigration readiness assessment, private persistence, referral attribution and referral history validated');
           NODE
