@@ -783,7 +783,7 @@
   }
 
 
-  function transferAssessmentToCase(record) {
+  async function transferAssessmentToCase(record) {
     const form = $("#candidate-form");
     if (!form || !currentUser || !activeCaseId) {
       showNotice("Ouvrez d’abord votre espace Immigration et sélectionnez un dossier.", true);
@@ -817,9 +817,14 @@
       showNotice("Aucun champ vide compatible trouvé. Les informations déjà présentes ont été conservées.");
       return;
     }
-    scheduleCandidateAutosave();
+    try {
+      await persistCandidateForm({silent:false});
+    } catch (error) {
+      showNotice("Le préremplissage est prêt mais sa sauvegarde a échoué. Ne quittez pas cette page ; réessayez après vérification de votre connexion.", true);
+      return;
+    }
     setClientSection("immigration");
-    showNotice(changed.length+" champ(s) vide(s) prérempli(s). Vos réponses existantes n’ont pas été remplacées ; vérifiez le dossier avant de continuer.");
+    showNotice(changed.length+" champ(s) vide(s) prérempli(s) et enregistrés. Vos réponses existantes n’ont pas été remplacées ; vérifiez le dossier avant de continuer.");
     form.scrollIntoView({behavior:"smooth",block:"start"});
   }
 
