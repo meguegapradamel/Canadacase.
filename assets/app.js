@@ -712,14 +712,18 @@
     }
   });
 
+  function escapeAssessmentHtml(value) {
+    return String(value ?? "").replace(/[&<>"\']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "\'":"&#39;"}[char]));
+  }
+
   function assessmentFieldLabel(key, value) {
     const labels = {
       target_program:{express_entry:"Entrée express",quebec:"Québec / Arrima",study:"Études",work:"Permis de travail",visit:"Visite temporaire",family:"Parrainage familial",undecided:"Je ne sais pas encore"},
-      age_range:{under_18:"Moins de 18 ans","18_29":"18 à 29 ans","30_34":"30 à 34 ans","35_39":"35 à 39 ans","40_44":"40 à 44 ans","45_plus:"45 ans ou plus"},
+      age_range:{under_18:"Moins de 18 ans","18_29":"18 à 29 ans","30_34":"30 à 34 ans","35_39":"35 à 39 ans","40_44":"40 à 44 ans","45_plus":"45 ans ou plus"},
       family_status:{single:"Célibataire",married:"Marié(e)",common_law:"Conjoint(e) de fait",divorced:"Divorcé(e) / séparé(e)",widowed:"Veuf / veuve"},
       education_level:{secondary:"Secondaire",vocational:"Formation professionnelle",college:"BTS / DUT / diplôme collégial",bachelor:"Licence / Bachelor",master:"Master / Maîtrise",doctorate:"Doctorat"},
       credential_status:{completed:"EDE obtenue",in_progress:"EDE en cours",not_started:"Pas encore commencée",not_applicable:"Non applicable"},
-      work_experience:{none:"Aucune",under_1:"Moins d’un an","1_2":"1 à 2 ans","3_5":"3 à 5 ans","6_plus:"6 ans ou plus"},
+      work_experience:{none:"Aucune",under_1:"Moins d’un an","1_2":"1 à 2 ans","3_5":"3 à 5 ans","6_plus":"6 ans ou plus"},
       work_proofs:{complete:"Justificatifs disponibles",partial:"Justificatifs partiels",missing:"Justificatifs à constituer",not_applicable:"Non applicable"},
       language_test:{tcf:"TCF Canada",tef:"TEF Canada",ielts:"IELTS",celpip:"CELPIP",none:"Aucun test"},
       language_result:{valid:"Résultats valides",booked:"Test réservé",preparing:"En préparation",expired:"Résultats expirés",unknown:"Niveau à évaluer",not_applicable:"Non applicable"},
@@ -733,12 +737,12 @@
   function printAssessmentRecord(record) {
     const rows = Object.entries(record.answers || {}).map(([key,value]) => {
       const field = assessmentFieldLabel(key,value);
-      return "<tr><th>"+escapeHtml(field.label)+"</th><td>"+escapeHtml(String(field.value))+"</td></tr>";
+      return "<tr><th>"+escapeAssessmentHtml(field.label)+"</th><td>"+escapeAssessmentHtml(String(field.value))+"</td></tr>";
     }).join("");
-    const actions = (record.result?.actions || []).map(item => "<li><strong>"+escapeHtml(item[0])+"</strong><p>"+escapeHtml(item[1])+"</p></li>").join("");
+    const actions = (record.result?.actions || []).map(item => "<li><strong>"+escapeAssessmentHtml(item[0])+"</strong><p>"+escapeAssessmentHtml(item[1])+"</p></li>").join("");
     const popup = window.open("", "_blank");
     if (!popup) { showNotice("Autorisez les fenêtres contextuelles pour imprimer votre bilan.", true); return; }
-    popup.document.write("<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Bilan CanadaCase</title><style>body{font:15px/1.6 Arial,sans-serif;color:#243b53;max-width:850px;margin:35px auto;padding:0 20px}h1,h2{color:#102a43}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid #d9e2ec}th{width:38%}li{margin-bottom:14px}.note{font-size:12px;color:#627d98}</style></head><body><p><b>🍁 CanadaCase</b></p><h1>Votre feuille de route immigration</h1><p>Projet : "+escapeHtml(String(assessmentFieldLabel("target_program",record.answers?.target_program).value))+"</p><p>Date : "+escapeHtml(new Date(record.created_at).toLocaleDateString("fr-FR"))+"</p><h2>Informations déclarées</h2><table>"+rows+"</table><h2>Vos prochaines étapes</h2><ol>"+actions+"</ol><p class=\"note\">Bilan indicatif fondé sur les réponses déclarées. Il ne calcule pas les points CRS et ne confirme pas l’admissibilité. Vérifiez les critères auprès des autorités officielles.</p></body></html>");
+    popup.document.write("<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Bilan CanadaCase</title><style>body{font:15px/1.6 Arial,sans-serif;color:#243b53;max-width:850px;margin:35px auto;padding:0 20px}h1,h2{color:#102a43}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid #d9e2ec}th{width:38%}li{margin-bottom:14px}.note{font-size:12px;color:#627d98}</style></head><body><p><b>🍁 CanadaCase</b></p><h1>Votre feuille de route immigration</h1><p>Projet : "+escapeAssessmentHtml(String(assessmentFieldLabel("target_program",record.answers?.target_program).value))+"</p><p>Date : "+escapeAssessmentHtml(new Date(record.created_at).toLocaleDateString("fr-FR"))+"</p><h2>Informations déclarées</h2><table>"+rows+"</table><h2>Vos prochaines étapes</h2><ol>"+actions+"</ol><p class=\"note\">Bilan indicatif fondé sur les réponses déclarées. Il ne calcule pas les points CRS et ne confirme pas l’admissibilité. Vérifiez les critères auprès des autorités officielles.</p></body></html>");
     popup.document.close();
     popup.focus();
     popup.print();
@@ -1199,9 +1203,9 @@
       showNotice("Autorisez les fenêtres surgissantes pour CanadaCase, puis réessayez.", true);
       return;
     }
-    const body = sections.map(([title, value]) => "<section><h2>" + escapeHtml(title) + "</h2><p>" + escapeHtml(value).replace(/\n/g, "<br>") + "</p></section>").join("");
+    const body = sections.map(([title, value]) => "<section><h2>" + escapeAssessmentHtml(title) + "</h2><p>" + escapeAssessmentHtml(value).replace(/\n/g, "<br>") + "</p></section>").join("");
     win.document.open();
-    win.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résultats TCF TEF - CanadaCase</title><style>body{font:14px/1.6 system-ui,sans-serif;color:#243b53;margin:28px}h1{color:#102a43}h2{font-size:17px;color:#1769aa;border-bottom:1px solid #d9e2ec;padding-bottom:6px}section{margin:24px 0;break-inside:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere}@page{size:A4;margin:15mm}</style></head><body><h1>CanadaCase — Relevé de préparation linguistique</h1><p><strong>Examen :</strong> '+escapeHtml(exam)+'<br><strong>Compétence :</strong> '+escapeHtml(skill)+'<br><strong>Niveau :</strong> '+escapeHtml(level)+'<br><strong>Date :</strong> '+new Date().toLocaleString("fr-FR")+'</p>'+body+'</body></html>');
+    win.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Résultats TCF TEF - CanadaCase</title><style>body{font:14px/1.6 system-ui,sans-serif;color:#243b53;margin:28px}h1{color:#102a43}h2{font-size:17px;color:#1769aa;border-bottom:1px solid #d9e2ec;padding-bottom:6px}section{margin:24px 0;break-inside:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere}@page{size:A4;margin:15mm}</style></head><body><h1>CanadaCase — Relevé de préparation linguistique</h1><p><strong>Examen :</strong> '+escapeAssessmentHtml(exam)+'<br><strong>Compétence :</strong> '+escapeAssessmentHtml(skill)+'<br><strong>Niveau :</strong> '+escapeAssessmentHtml(level)+'<br><strong>Date :</strong> '+new Date().toLocaleString("fr-FR")+'</p>'+body+'</body></html>');
     win.document.close();
     win.onload = () => { win.focus(); window.setTimeout(() => win.print(), 500); };
   });
