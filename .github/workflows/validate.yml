@@ -543,3 +543,28 @@ jobs:
           }
           console.log('Phase 13-16 migration files and release reports are present and include key controls');
           NODE
+
+      - name: Check immigration readiness assessment
+        run: |
+          node --check assets/assessment.js
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('assessment.html', 'utf8');
+          const js = fs.readFileSync('assets/assessment.js', 'utf8');
+          const css = fs.readFileSync('assets/assessment.css', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261210160000_profile_assessments.sql', 'utf8');
+          const home = fs.readFileSync('index.html', 'utf8');
+          const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+          for (const marker of ['assessment-form', 'data-step="0"', 'data-step="1"', 'data-step="2"', 'assets/assessment.js', 'assets/config.js']) {
+            if (!html.includes(marker)) throw new Error('Assessment page missing: ' + marker);
+          }
+          for (const marker of ['profile_assessments', 'auth.getUser()', 'client.from("profile_assessments").insert', 'makeReport', 'window.print()']) {
+            if (!js.includes(marker)) throw new Error('Assessment flow missing: ' + marker);
+          }
+          for (const marker of ['enable row level security', 'to authenticated', 'auth.uid()', 'grant select, insert, update, delete', 'revoke all']) {
+            if (!sql.toLowerCase().includes(marker)) throw new Error('Assessment database security missing: ' + marker);
+          }
+          if (!home.includes('/assessment.html') || !sitemap.includes('/assessment.html')) throw new Error('Assessment discovery link or sitemap entry missing');
+          if (!css.includes('@media(max-width:620px)')) throw new Error('Assessment mobile layout missing');
+          console.log('Immigration readiness assessment page, script, mobile styles, private persistence and discovery links validated');
+          NODE
