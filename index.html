@@ -53,6 +53,7 @@
       <button type="button" data-client-nav="immigration">Dossier immigration</button>
       <button type="button" data-client-nav="documents">Mes documents</button>
       <button type="button" data-client-nav="tracking">Suivi du dossier</button>
+      <button type="button" data-client-nav="assessment">Mes diagnostics</button>
       <button type="button" data-client-nav="language">Préparation TEF / TCF</button>
       <button type="button" data-client-nav="security">Sécurité</button>
     </nav>
@@ -62,10 +63,16 @@
         <button type="button" class="client-dashboard-card" data-client-nav="immigration"><span class="client-card-icon">📁</span><strong>Mon dossier d’immigration</strong><span>Compléter ou mettre à jour votre profil, vos études, votre expérience et vos informations de procédure.</span><b>Ouvrir mon dossier →</b></button>
         <button type="button" class="client-dashboard-card" data-client-nav="documents"><span class="client-card-icon">📄</span><strong>Mes documents</strong><span>Déposer, consulter et télécharger les pièces justificatives de votre dossier.</span><b>Gérer mes documents →</b></button>
         <button type="button" class="client-dashboard-card" data-client-nav="tracking"><span class="client-card-icon">🗓️</span><strong>Suivi de mon dossier</strong><span>Consulter les prochaines actions, les échéances et l’historique des mises à jour.</span><b>Voir mon suivi →</b></button>
+        <button type="button" class="client-dashboard-card" data-client-nav="assessment"><span class="client-card-icon">🧭</span><strong>Mes diagnostics</strong><span>Retrouver vos bilans préparatoires, consulter vos réponses et imprimer votre feuille de route.</span><b>Consulter mes diagnostics →</b></button>
         <button type="button" class="client-dashboard-card client-dashboard-card-accent" data-client-nav="language"><span class="client-card-icon">🎓</span><strong>Préparation TEF / TCF</strong><span>Accéder aux cours, aux exercices, aux corrections et aux examens blancs.</span><b>Continuer ma préparation →</b></button>
         <a href="academy.html" class="client-dashboard-card client-dashboard-card-accent"><span class="client-card-icon">✦</span><strong>CanadaCase Academy</strong><span>Accéder à votre espace apprenant, vos formations, votre progression et vos certificats.</span><b>Ouvrir Academy →</b></a>
       </div>
       <div class="client-dashboard-footer"><span>🔐 Votre compte et vos informations restent accessibles depuis le menu de profil.</span><button type="button" class="secondary small-btn" data-client-nav="security">Paramètres de sécurité</button></div>
+    </section>
+    <section id="client-assessments" class="panel candidate-assessments" data-client-section="assessment">
+      <div class="assessment-history-heading"><div><p class="eyebrow">VOTRE PARCOURS</p><h2>Mes diagnostics préparatoires</h2><p class="muted">Retrouvez les bilans enregistrés depuis le questionnaire CanadaCase. Chaque bilan reste privé dans votre compte.</p></div><a class="primary assessment-new-link" href="/assessment.html">+ Nouveau diagnostic</a></div>
+      <div id="assessment-history-status" class="assessment-history-status" role="status">Chargement de vos diagnostics…</div>
+      <div id="assessment-history-list" class="assessment-history-list"></div>
     </section>
     <div class="panel case-toolbar" data-client-section="immigration">
       <div><strong>Mes dossiers d’immigration</strong><p class="muted small">Chaque procédure possède son propre questionnaire et ses documents.</p></div>
