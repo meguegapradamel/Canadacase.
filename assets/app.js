@@ -748,6 +748,47 @@
     popup.print();
   }
 
+
+  function transferAssessmentToCase(record) {
+    const form = $("#candidate-form");
+    if (!form || !currentUser || !activeCaseId) {
+      showNotice("Ouvrez d’abord votre espace Immigration et sélectionnez un dossier.", true);
+      return;
+    }
+    const a = record?.answers || {};
+    const map = {
+      country: a.residence_country || "",
+      education_level: ({secondary:"Secondaire",vocational:"Formation professionnelle",college:"BTS / DUT / diplôme collégial",bachelor:"Licence / Bachelor",master:"Master / Maîtrise",doctorate:"Doctorat"})[a.education_level] || "",
+      marital_status: ({single:"Célibataire",married:"Marié(e)",common_law:"Conjoint de fait",divorced:"Divorcé(e)",widowed:"Veuf/Veuve"})[a.family_status] || "",
+      ede_done: ({completed:"yes",in_progress:"pending",not_started:"no"})[a.credential_status] || "",
+      french_test: ({tcf:"TCF Canada",tef:"TEF Canada"})[a.language_test] || ""
+    };
+    const changed = [];
+    Object.entries(map).forEach(([name,value]) => {
+      const field = form.elements[name];
+      if (!field || !value || String(field.value || "").trim()) return;
+      field.value = value;
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+      changed.push(name);
+    });
+    if (["tcf","tef"].includes(a.language_test)) {
+      const field = form.elements.french_test_taken;
+      if (field && !String(field.value || "").trim()) {
+        field.value = "yes";
+        field.dispatchEvent(new Event("change",{bubbles:true}));
+        changed.push("french_test_taken");
+      }
+    }
+    if (!changed.length) {
+      showNotice("Aucun champ vide compatible trouvé. Les informations déjà présentes ont été conservées.");
+      return;
+    }
+    scheduleCandidateAutosave();
+    setClientSection("immigration");
+    showNotice(changed.length+" champ(s) vide(s) prérempli(s). Vos réponses existantes n’ont pas été remplacées ; vérifiez le dossier avant de continuer.");
+    form.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
   async function loadAssessmentHistory() {
     const status = $("#assessment-history-status");
     const host = $("#assessment-history-list");
@@ -778,7 +819,8 @@
       details.append(summary,content);
       const actions=document.createElement("div");actions.className="assessment-history-actions";
       const print=document.createElement("button");print.type="button";print.className="secondary";print.textContent="Imprimer / PDF";print.addEventListener("click",()=>printAssessmentRecord(record));
-      actions.append(print);card.append(top,meta,details,actions);host.append(card);
+      const transfer=document.createElement("button");transfer.type="button";transfer.className="secondary";transfer.textContent="Préremplir mon dossier";transfer.addEventListener("click",()=>transferAssessmentToCase(record));
+      actions.append(print,transfer);card.append(top,meta,details,actions);host.append(card);
     });
   }
 
