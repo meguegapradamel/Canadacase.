@@ -588,3 +588,28 @@ jobs:
           if (!home.includes('assets/app.js?v=20261210-referrals-01')) throw new Error('Referral UI cache version is stale');
           console.log('Immigration readiness assessment, private persistence, referral attribution and referral history validated');
           NODE
+
+      - name: Check CanadaCase AI writing coach
+        run: |
+          node --check assets/ai-coach.js
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('ai-coach.html', 'utf8');
+          const js = fs.readFileSync('assets/ai-coach.js', 'utf8');
+          const edge = fs.readFileSync('supabase/functions/language-coach/index.ts', 'utf8');
+          const sql = fs.readFileSync('supabase/migrations/20261210210000_language_writing_reviews.sql', 'utf8').toLowerCase();
+          const home = fs.readFileSync('index.html', 'utf8');
+          const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+          for (const marker of ['id="writing-form"', 'id="exam"', 'id="task"', 'id="answer"', 'assets/config.js', 'assets/ai-coach.js']) {
+            if (!html.includes(marker)) throw new Error('AI writing coach page missing: ' + marker);
+          }
+          for (const marker of ['functions.invoke("language-coach"', 'skill: "Expression écrite"', 'language_writing_reviews', 'auth.getUser()', 'loadHistory']) {
+            if (!js.includes(marker)) throw new Error('AI writing coach behavior missing: ' + marker);
+          }
+          if (!edge.includes('Estimation indicative du niveau et du NCLC') || !edge.includes('NCLC non estimable avec fiabilité')) throw new Error('Writing correction must clearly qualify NCLC as indicative');
+          for (const marker of ['enable row level security', 'to authenticated', 'auth.uid()', 'revoke all', 'with check']) {
+            if (!sql.includes(marker)) throw new Error('Writing review table security missing: ' + marker);
+          }
+          if (!home.includes('/ai-coach.html') || !sitemap.includes('/ai-coach.html')) throw new Error('AI coach discovery link or sitemap entry missing');
+          console.log('AI writing coach page, authenticated correction, private history, indicative NCLC wording and RLS checks validated');
+          NODE

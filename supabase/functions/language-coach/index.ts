@@ -265,7 +265,10 @@ Deno.serve(async (req) => {
     "Adapte les critères à la compétence et au niveau visé. Pour une simulation textuelle de compréhension orale/écrite, précise que la tâche ne mesure pas toute la compétence réelle.",
     "Si la compétence est expression orale simulée par écrit, évalue seulement le contenu linguistique disponible et indique cette limite.",
     "Ne fournis jamais de score officiel. Toute estimation pédagogique doit être clairement qualifiée d'indicative.",
-    "Ne prétends pas être un évaluateur officiel du TEF ou du TCF."
+    "Ne prétends pas être un évaluateur officiel du TEF ou du TCF.",
+    ...(body.skill === "Expression écrite" ? [
+      "ÉVALUATION PÉDAGOGIQUE DE L’EXPRESSION ÉCRITE : ajoute une rubrique distincte « Estimation indicative du niveau et du NCLC ». Estime prudemment la maîtrise observable à partir du texte fourni, de la consigne et du niveau visé. Si les éléments sont suffisants, propose une fourchette NCLC indicative plutôt qu’un résultat officiel certain, explique en une ou deux phrases les indices linguistiques qui motivent cette estimation et indique un degré de confiance (faible, moyen ou élevé). Si le texte est trop court, hors sujet, ou si la consigne et les références ne permettent pas une estimation sérieuse, écris « NCLC non estimable avec fiabilité » et explique pourquoi. Ne transforme jamais une note pédagogique en score TEF/TCF, ne prétends pas reproduire un barème officiel et ne garantis aucun résultat d’examen. Distingue clairement correction linguistique, appréciation pédagogique et estimation NCLC non officielle."
+    ] : [])
   ].join(" ");
 
   try {
