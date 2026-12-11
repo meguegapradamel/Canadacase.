@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Coach vocal IA TEF / TCF | CanadaCase</title>
+  <meta name="description" content="Entraînez-vous à l'expression orale avec le coach vocal interactif CanadaCase.">
+  <link rel="stylesheet" href="/assets/coach-vocal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/config.js"></script>
+  <script defer src="/assets/coach-vocal.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">🍁 <span>CanadaCase<small>Votre parcours vers le Canada</small></span></a>
+  <a class="back-link" href="/#candidate-view">← Mon espace</a>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">CANADACASE · COACH VOCAL IA</p>
+    <h1>Parlez français. Entraînez-vous. Progressez.</h1>
+    <p>Un interlocuteur virtuel vous accompagne dans une conversation ou une simulation orale TEF / TCF. À la fin, obtenez un bilan pédagogique indicatif.</p>
+    <div class="trust"><span>✓ Conversation interactive</span><span>✓ Dictée vocale</span><span>✓ Bilan personnalisé</span></div>
+  </section>
+
+  <section class="panel" id="auth-panel">
+    <p id="auth-status" role="status">Vérification de votre connexion…</p>
+    <a class="primary hidden" id="login-link" href="/">Se connecter à CanadaCase</a>
+  </section>
+
+  <section class="panel hidden" id="coach-panel">
+    <div class="setup-grid">
+      <label>Mode d'entraînement
+        <select id="exam">
+          <option value="TCF Canada">TCF Canada</option>
+          <option value="TEF Canada">TEF Canada</option>
+          <option value="Conversation libre">Conversation libre</option>
+        </select>
+      </label>
+      <label>Tâche / situation
+        <select id="task">
+          <option value="TCF Canada tâche 1 — entretien dirigé">TCF Canada — entretien dirigé</option>
+          <option value="TCF Canada tâche 2 — interaction">TCF Canada — interaction</option>
+          <option value="TCF Canada tâche 3 — expression d'un point de vue">TCF Canada — expression d'un point de vue</option>
+          <option value="TEF Canada section A — obtenir des renseignements">TEF Canada — obtenir des renseignements</option>
+          <option value="TEF Canada section B — convaincre">TEF Canada — convaincre</option>
+          <option value="Conversation libre">Conversation libre</option>
+        </select>
+      </label>
+      <label>Niveau de travail
+        <select id="level">
+          <option>A1</option><option>A2</option><option>B1</option><option selected>B2</option><option>C1</option><option>C2</option>
+        </select>
+      </label>
+      <label class="full">Contexte / consigne
+        <textarea id="prompt" rows="2">Commence la simulation, présente la situation et adapte tes relances à mes réponses. Il s'agit d'un entraînement original, pas d'un sujet officiel.</textarea>
+      </label>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="primary" id="start-session">Commencer la séance</button>
+      <button type="button" class="secondary" id="end-session" disabled>Terminer et obtenir mon bilan</button>
+      <span id="session-status" class="muted" role="status">Choisissez votre examen et votre tâche.</span>
+    </div>
+
+    <section class="conversation" aria-label="Conversation avec le coach">
+      <div id="messages" class="messages" aria-live="polite">
+        <p class="empty-state">Votre conversation apparaîtra ici après le démarrage.</p>
+      </div>
+      <form id="message-form" class="message-form">
+        <label class="sr-only" for="message">Votre réponse</label>
+        <textarea id="message" rows="2" placeholder="Écrivez votre réponse ou utilisez le bouton vocal…" disabled></textarea>
+        <button type="submit" class="primary" id="send-message" disabled>Envoyer</button>
+      </form>
+      <div class="voice-panel">
+        <button type="button" class="voice-button" id="voice-hold" disabled aria-label="Maintenir pour parler">
+          <span aria-hidden="true">🎙</span>
+          <strong>Maintenir pour parler</strong>
+        </button>
+        <p id="voice-status" class="muted" role="status">Maintenez le bouton pendant votre réponse, puis relâchez.</p>
+      </div>
+    </section>
+    <section id="review-panel" class="review-panel hidden" aria-live="polite">
+      <h2>Bilan de votre séance</h2>
+      <p class="muted">Évaluation pédagogique indicative, sans valeur de résultat officiel TEF / TCF.</p>
+      <div id="review-content" class="review-content"></div>
+    </section>
+  </section>
+  <p class="disclaimer">Les scénarios et retours sont pédagogiques et non officiels. Une transcription textuelle ne permet pas d'évaluer fidèlement la prononciation ou l'accent. Les fonctionnalités IA nécessitent la configuration du service Gemini côté serveur.</p>
+</main>
+</body>
+</html>
