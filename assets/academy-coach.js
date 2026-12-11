@@ -415,7 +415,7 @@ async function transcribeCoachAudio(blob) {
     }
     const audioBase64 = btoa(binary);
     const { data, error } = await sb.functions.invoke("language-coach", {
-      body: { action: "transcribe", audio_base64: audioBase64, mime_type: mimeType }
+      body: { action: 'transcribe', audio_base64: audioBase64, mime_type: mimeType }
     });
     if (error) throw new Error(await readFunctionError(error));
     if (!data?.transcript) throw new Error(data?.error || "La transcription est vide.");
