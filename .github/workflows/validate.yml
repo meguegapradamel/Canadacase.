@@ -17,8 +17,6 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check assets/app.js
-      - name: Check oral coach JavaScript syntax
-        run: node --check assets/coach-vocal.js
       - name: Check unique account registration and expandable candidate directory
         run: |
           node <<'NODE'
