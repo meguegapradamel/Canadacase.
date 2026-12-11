@@ -102,7 +102,7 @@
       sb.from("academy_programs").select("id,domain_id,code,name_fr,name_en,description_fr,program_type,language_code,exam_code,level_code,sort_order,is_active").order("sort_order"),
       sb.from("academy_courses").select("id,program_id,slug,title,summary,description,language_code,level_code,course_format,estimated_minutes,status,is_featured,created_by,created_at,published_at").order("created_at",{ascending:false}),
       sb.from("academy_resources").select("id,domain_id,program_id,course_id,lesson_id,title,summary,resource_type,external_url,source_name,source_url,rights_status,license_note,version_label,language_code,level_code,is_published,created_by,created_at").order("created_at",{ascending:false}),
-      sb.from("language_courses").select("id,exam,skill,level,title,summary,content,estimated_minutes,pedagogical_type,section_title,unit_title,objectives,key_points,practice_prompt").eq("is_published",true).order("sort_order").limit(100),
+      sb.from("language_courses").select("id,exam,skill,level,title,summary,content,estimated_minutes,pedagogical_type,section_title,unit_title,objectives,key_points,practice_prompt,image_path").eq("is_published",true).order("sort_order").limit(100),
       sb.from("language_exercises").select("id,exam,skill,level,prompt,audio_path,audio_transcript,image_path,provenance_type,source_name,source_url,source_date,rights_status").eq("is_published",true).order("created_at",{ascending:false}).limit(200),
       sb.from("academy_enrollments").select("id,course_id,status,enrolled_at,completed_at").eq("learner_id",user.id).order("enrolled_at",{ascending:false}),
       sb.from("academy_offers").select("id,course_id,trainer_id,status,product_type").eq("product_type","course").in("status",["active","suspended"]),
@@ -240,6 +240,7 @@
   function legacyLessonCard(x) {
     const body=[x.content,x.objectives?"Objectifs : "+x.objectives:"",x.key_points?"Points clés : "+x.key_points:"",x.practice_prompt?"À pratiquer : "+x.practice_prompt:""].filter(Boolean).join("\n\n");
     return '<details class="catalog-lesson"><summary>'+esc(x.title)+' <span class="catalog-muted">· '+esc(x.exam)+' · '+esc(x.skill)+' · '+esc(x.level)+'</span></summary>'+
+      (safeUrl(x.image_path)?'<figure class="catalog-course-visual"><img src="'+esc(safeUrl(x.image_path))+'" alt="Illustration pédagogique : '+esc(x.skill)+'" loading="lazy"></figure>':'')+
       (x.summary?'<p>'+esc(x.summary)+'</p>':'')+'<div class="lesson-content">'+esc(body)+'</div></details>';
   }
 
