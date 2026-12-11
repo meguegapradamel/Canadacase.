@@ -585,7 +585,7 @@ jobs:
           for (const marker of ['referral_code:', 'referral_signups', 'referral-stats', 'share-referral']) {
             if (!app.includes(marker)) throw new Error('Referral UI/registration capture missing: ' + marker);
           }
-          if (!home.includes('assets/app.js?v=20261210-referrals-01')) throw new Error('Referral UI cache version is stale');
+          if (!home.includes('assets/app.js?v=20261211-vocabulary-01')) throw new Error('Referral UI cache version is stale');
           console.log('Immigration readiness assessment, private persistence, referral attribution and referral history validated');
           NODE
 
