@@ -613,3 +613,8 @@ jobs:
           if (!home.includes('/ai-coach.html') || !sitemap.includes('/ai-coach.html')) throw new Error('AI coach discovery link or sitemap entry missing');
           console.log('AI writing coach page, authenticated correction, private history, indicative NCLC wording and RLS checks validated');
           NODE
+
+      - name: Test personalized immigration assessment routes
+        run: |
+          node --check assets/assessment.js
+          node scripts/test-assessment.js
