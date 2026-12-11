@@ -68,6 +68,17 @@ jobs:
           for (const marker of ['coach-history-list', 'academy-coach.css', 'academy-coach.js']) {
             if (!html.includes(marker)) throw new Error('Coach page missing updated notebook assets: ' + marker);
           }
+          for (const marker of ['image:"assets/media/simulation-atelier-photo.svg"', 'image:"assets/media/simulation-benevolat-nature.svg"', 'image:"assets/media/simulation-cours-cuisine.svg"', 'image:"assets/media/simulation-teletravail.svg"', 'function addTaskImage(task)', 'if (task.image) addTaskImage(task)']) {
+            if (!js.includes(marker)) throw new Error('Oral coach missing visual exercise: ' + marker);
+          }
+          const coachCss = fs.readFileSync('assets/academy-coach.css', 'utf8');
+          if (!coachCss.includes('.coach-task-visual img')) throw new Error('Oral coach visual support styling is missing');
+          for (const asset of ['assets/media/simulation-atelier-photo.svg', 'assets/media/simulation-benevolat-nature.svg', 'assets/media/simulation-cours-cuisine.svg', 'assets/media/simulation-teletravail.svg', 'assets/media/immigration-canada-journey.svg', 'assets/tcf-canada-illustration.svg', 'assets/tef-canada-illustration.svg']) {
+            if (!fs.existsSync(asset)) throw new Error('Missing visual asset: ' + asset);
+          }
+          for (const [page, asset] of [['tef-canada.html', 'assets/tef-canada-illustration.svg'], ['tcf-canada.html', 'assets/tcf-canada-illustration.svg'], ['immigration-canada.html', 'assets/media/immigration-canada-journey.svg'], ['index.html', 'assets/media/immigration-canada-journey.svg']]) {
+            if (!fs.readFileSync(page, 'utf8').includes(asset.replace(/^assets\//, page === 'index.html' ? 'assets/' : '/assets/'))) throw new Error('Missing page illustration reference: ' + page);
+          }
           console.log('Oral coach authentication, AI conversation, voice fallback and progress notebook checks passed');
           NODE
       - name: Check Academy mock exams and certificate interface
