@@ -1880,7 +1880,8 @@
       actual_minutes:Math.min(1440,elapsed)
     }).eq("id",vocabEventId).eq("user_id",currentUser.id);
     if(error){
-      delete vocabProgress[vocabCurrent.id];
+      if(previous&&Object.keys(previous).length)vocabProgress[vocabCurrent.id]=previous;
+      else delete vocabProgress[vocabCurrent.id];
       buttons.forEach(button=>button.disabled=false);
       setVocabStatus("Sauvegarde impossible. Réessayez avant de continuer : "+error.message,true);
       return;
