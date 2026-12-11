@@ -1731,7 +1731,181 @@
     $("#language-home-recommendation").textContent=attempts.length?(weakest?.avg===null?"Conseil : évaluez vos compétences pour identifier celle à renforcer.":"Conseil : consacrez votre prochaine séance à "+weakest.skill+"."):"Commencez par une évaluation de départ, puis CanadaCase vous proposera un entraînement adapté.";
     $("#language-home-message").textContent=attempts.length?"Votre parcours "+exam+" est prêt. Reprenez là où vous en étiez et consolidez vos points faibles.":"Bienvenue dans votre parcours "+exam+". Commencez par une première séance pour établir votre point de départ.";
   }
-  $("#language-continue-practice")?.addEventListener("click",()=>{document.querySelector('[data-language-module="practice"]')?.click();$("#language-diagnostic")?.scrollIntoView({behavior:"smooth",block:"start"});});
+
+  // CanadaCase — vocabulaire avec répétition espacée, stocké dans les événements privés de l'apprenant.
+  const vocabularyDeck = [
+    {id:"a1-001",level:"A1",term:"Un rendez-vous",definition:"Une rencontre prévue à une date et une heure précises.",example:"J'ai un rendez-vous chez le médecin à 10 heures.",options:["Une rencontre prévue à une date précise.","Un document de voyage.","Une facture à payer.","Un trajet en autobus."]},
+    {id:"a1-002",level:"A1",term:"Disponible",definition:"Libre et prêt à être utilisé ou à faire quelque chose.",example:"Je suis disponible demain après-midi.",options:["En retard.","Libre et prêt à être utilisé.","Très coûteux.","Obligatoire."]},
+    {id:"a1-003",level:"A1",term:"Emprunter",definition:"Prendre quelque chose pour un temps limité et le rendre ensuite.",example:"Puis-je emprunter votre stylo ?",options:["Acheter définitivement.","Prêter à quelqu'un.","Prendre temporairement puis rendre.","Jeter un objet."]},
+    {id:"a1-004",level:"A1",term:"Un quartier",definition:"Une partie d'une ville où vivent des habitants.",example:"J'habite dans un quartier calme.",options:["Une partie d'une ville.","Un pays voisin.","Une salle de classe.","Un moyen de transport."]},
+    {id:"a1-005",level:"A1",term:"Économiser",definition:"Mettre de l'argent de côté ou éviter une dépense inutile.",example:"J'économise chaque mois pour mon voyage.",options:["Dépenser rapidement.","Mettre de l'argent de côté.","Emprunter de l'argent.","Augmenter un prix."]},
+    {id:"a1-006",level:"A1",term:"Un justificatif",definition:"Un document qui sert à prouver une information ou une situation.",example:"Veuillez joindre un justificatif de domicile.",options:["Un document de preuve.","Un billet de spectacle.","Une demande orale.","Un objet personnel."]},
+    {id:"a2-001",level:"A2",term:"Reporter",definition:"Déplacer une activité ou un rendez-vous à une date ultérieure.",example:"Nous devons reporter la réunion à lundi.",options:["Annuler définitivement.","Déplacer à une date ultérieure.","Commencer plus tôt.","Confirmer immédiatement."]},
+    {id:"a2-002",level:"A2",term:"Une démarche",definition:"Une action ou une formalité entreprise pour obtenir un résultat.",example:"J'ai commencé les démarches administratives.",options:["Une formalité ou action entreprise.","Une promenade sportive.","Une conversation informelle.","Une dépense imprévue."]},
+    {id:"a2-003",level:"A2",term:"Rassurer",definition:"Aider une personne à retrouver son calme et sa confiance.",example:"Le conseiller a voulu rassurer le candidat.",options:["Faire peur.","Critiquer sévèrement.","Redonner confiance et calmer.","Ignorer une personne."]},
+    {id:"a2-004",level:"A2",term:"Une panne",definition:"Un arrêt ou un mauvais fonctionnement d'un appareil ou d'un véhicule.",example:"Le bus a subi une panne sur la route.",options:["Une réduction de prix.","Un dysfonctionnement.","Une réservation.","Une amélioration technique."]},
+    {id:"a2-005",level:"A2",term:"Prévenir",definition:"Informer quelqu'un à l'avance d'un événement ou d'un problème.",example:"Prévenez-moi si vous arrivez en retard.",options:["Informer à l'avance.","Interdire une activité.","Réparer un appareil.","Oublier un rendez-vous."]},
+    {id:"a2-006",level:"A2",term:"Un délai",definition:"La période accordée pour réaliser une action.",example:"Le dossier doit être envoyé dans un délai de quinze jours.",options:["Une somme d'argent.","Une période accordée.","Un lieu de dépôt.","Une personne responsable."]},
+    {id:"b1-001",level:"B1",term:"Néanmoins",definition:"Mot de liaison qui introduit une opposition ou une réserve.",example:"Le logement est petit ; néanmoins, il est bien situé.",options:["Pour cette raison.","En premier lieu.","Cependant, malgré cela.","Par conséquent."]},
+    {id:"b1-002",level:"B1",term:"Une conséquence",definition:"Un résultat produit par une action ou une situation.",example:"Le retard du train a eu des conséquences sur notre programme.",options:["Une cause initiale.","Un résultat produit.","Une opinion personnelle.","Une intention future."]},
+    {id:"b1-003",level:"B1",term:"Souligner",definition:"Mettre un élément en évidence ou attirer l'attention sur lui.",example:"Je voudrais souligner l'importance de la formation.",options:["Cacher une information.","Mettre en évidence.","Changer de sujet.","Refuser une proposition."]},
+    {id:"b1-004",level:"B1",term:"Un enjeu",definition:"Ce qui peut être gagné ou perdu dans une situation importante.",example:"L'accès à l'éducation représente un enjeu majeur.",options:["Un détail sans importance.","Un résultat déjà obtenu.","Ce qui peut être gagné ou perdu.","Une règle grammaticale."]},
+    {id:"b1-005",level:"B1",term:"En revanche",definition:"Expression qui introduit une idée opposée ou contrastée.",example:"Le trajet est long ; en revanche, le billet est abordable.",options:["De plus.","À cause de cela.","En opposition ou en contraste.","Avant tout."]},
+    {id:"b1-006",level:"B1",term:"Fiable",definition:"Sur lequel on peut compter, qui inspire confiance.",example:"Il est important de consulter des sources fiables.",options:["Difficile à comprendre.","Sur lequel on peut compter.","Très récent.","Facile à remplacer."]},
+    {id:"b2-001",level:"B2",term:"Nuancer",definition:"Présenter une idée en tenant compte de ses limites et de ses différences.",example:"Il faut nuancer cette affirmation selon le contexte.",options:["Exagérer une affirmation.","Présenter les limites et les différences d'une idée.","Supprimer un argument.","Répéter exactement une phrase."]},
+    {id:"b2-002",level:"B2",term:"Toutefois",definition:"Adverbe qui exprime une opposition ou une restriction.",example:"Cette solution est efficace ; toutefois, elle reste coûteuse.",options:["En conséquence.","De la même manière.","Cependant, malgré cela.","Par exemple."]},
+    {id:"b2-003",level:"B2",term:"Pallier",definition:"Remédier à un manque ou à une difficulté.",example:"La formation continue permet de pallier certaines lacunes.",options:["Aggraver une difficulté.","Remédier à un manque.","Éviter toute décision.","Mesurer une distance."]},
+    {id:"b2-004",level:"B2",term:"Une lacune",definition:"Une insuffisance ou un manque de connaissances ou de compétences.",example:"Le diagnostic a révélé des lacunes en grammaire.",options:["Une compétence exceptionnelle.","Un manque de connaissances.","Une preuve officielle.","Une réussite collective."]},
+    {id:"b2-005",level:"B2",term:"À l'égard de",definition:"Expression qui signifie « envers » ou « concernant » une personne ou une chose.",example:"Son attitude à l'égard des candidats est respectueuse.",options:["À proximité de.","En direction de.","Envers ou concernant.","À l'intérieur de."]},
+    {id:"b2-006",level:"B2",term:"Prépondérant",definition:"Qui a une importance ou une influence dominante.",example:"L'expérience joue un rôle prépondérant dans ce recrutement.",options:["Secondaire et négligeable.","Qui domine par son importance.","Temporaire et incertain.","Difficile à vérifier."]},
+    {id:"c1-001",level:"C1",term:"Inéluctable",definition:"Qui ne peut être évité ou empêché.",example:"La transformation numérique semble désormais inéluctable.",options:["Facile à reporter.","Impossible à éviter.","Très peu probable.","Entièrement facultatif."]},
+    {id:"c1-002",level:"C1",term:"Corroborer",definition:"Confirmer une affirmation à l'aide d'éléments concordants.",example:"Ces données viennent corroborer les conclusions de l'étude.",options:["Contredire sans preuve.","Confirmer par des éléments concordants.","Simplifier un raisonnement.","Retarder une décision."]},
+    {id:"c1-003",level:"C1",term:"Un biais",definition:"Une déformation qui influence un jugement ou une analyse.",example:"Il faut éviter tout biais dans l'interprétation des résultats.",options:["Une preuve définitive.","Une déformation du jugement.","Une règle administrative.","Un accord collectif."]},
+    {id:"c1-004",level:"C1",term:"Substantiel",definition:"Important par sa quantité, son ampleur ou sa valeur.",example:"Le projet nécessite un investissement substantiel.",options:["Très faible.","Sans conséquence.","Important par son ampleur ou sa valeur.","Purement symbolique."]},
+    {id:"c1-005",level:"C1",term:"À rebours",definition:"Dans le sens contraire ou en opposition à une tendance.",example:"Cette décision va à rebours des recommandations habituelles.",options:["Dans le même sens.","À l'avance.","Dans le sens contraire.","Sans aucune logique."]},
+    {id:"c1-006",level:"C1",term:"Exacerber",definition:"Rendre un sentiment, une tension ou un problème plus intense.",example:"Une mauvaise communication peut exacerber les tensions.",options:["Atténuer progressivement.","Rendre plus intense.","Résoudre définitivement.","Ignorer volontairement."]},
+    {id:"c2-001",level:"C2",term:"Péremptoire",definition:"Exprimé avec une assurance catégorique qui ne laisse place à aucune contestation.",example:"Son ton péremptoire a fermé le débat.",options:["Hésitant et prudent.","Catégorique et sans appel.","Amical et conciliant.","Imprécis et vague."]},
+    {id:"c2-002",level:"C2",term:"Prolégomènes",definition:"Remarques préliminaires qui introduisent une étude ou un ouvrage.",example:"Ces prolégomènes précisent le cadre théorique de l'analyse.",options:["Conclusions définitives.","Remarques préliminaires.","Exemples contradictoires.","Annexes facultatives."]},
+    {id:"c2-003",level:"C2",term:"Dichotomie",definition:"Division d'un ensemble en deux parties considérées comme opposées.",example:"L'auteur remet en cause la dichotomie entre théorie et pratique.",options:["Fusion de plusieurs éléments.","Division en deux parties opposées.","Répétition d'une idée.","Classement chronologique."]},
+    {id:"c2-004",level:"C2",term:"Lacunaire",definition:"Qui comporte des omissions ou des parties manquantes.",example:"Le compte rendu demeure lacunaire sur plusieurs points.",options:["Complet et détaillé.","Qui comporte des omissions.","Très argumenté.","Sans ambiguïté."]},
+    {id:"c2-005",level:"C2",term:"Obérer",definition:"Compromettre ou grever les possibilités ou les ressources de quelqu'un.",example:"Des dépenses excessives peuvent obérer le budget familial.",options:["Améliorer durablement.","Compromettre ou grever les ressources.","Équilibrer un budget.","Prévoir une dépense."]},
+    {id:"c2-006",level:"C2",term:"Protéiforme",definition:"Qui prend des formes très variées ou changeantes.",example:"Le phénomène est protéiforme et difficile à résumer.",options:["Stable et uniforme.","Qui prend des formes variées.","Rare et isolé.","Simple à classer."]}
+  ];
+  const vocabLevels=["A1","A2","B1","B2","C1","C2"];
+  let vocabProgress={},vocabQueue=[],vocabIndex=0,vocabEventId=null,vocabStartedAt=null,vocabCurrent=null,vocabAnswered=false,vocabCorrect=0;
+  const vocabEl=id=>$("#"+id);
+  function vocabExam(){return $("#training-exam")?.value||"TCF Canada";}
+  function vocabLevel(){return vocabEl("vocab-level")?.value||"B1";}
+  function vocabDueCount(){
+    const now=Date.now();
+    return vocabularyDeck.filter(card=>vocabLevels.indexOf(card.level)<=vocabLevels.indexOf(vocabLevel())&&vocabProgress[card.id]?.dueAt&&new Date(vocabProgress[card.id].dueAt).getTime()<=now).length;
+  }
+  function renderVocabSummary(){
+    const eligible=vocabularyDeck.filter(card=>vocabLevels.indexOf(card.level)<=vocabLevels.indexOf(vocabLevel()));
+    const studied=eligible.filter(card=>vocabProgress[card.id]);
+    const mastered=studied.filter(card=>(vocabProgress[card.id].repetitions||0)>=3&&(vocabProgress[card.id].intervalDays||0)>=14);
+    vocabEl("vocab-studied").textContent=String(studied.length);
+    vocabEl("vocab-due").textContent=String(vocabDueCount());
+    vocabEl("vocab-mastered").textContent=String(mastered.length);
+  }
+  async function loadVocabProgress(){
+    const {data,error}=await sb.from("academy_study_events").select("id,metadata,starts_at").eq("user_id",currentUser.id).eq("event_type","revision").like("title","Révision vocabulaire%").order("starts_at",{ascending:false}).limit(1);
+    if(error)throw error;
+    vocabProgress=data?.[0]?.metadata?.vocabularyProgress||{};
+    renderVocabSummary();
+  }
+  function setVocabStatus(message,isError=false){
+    const node=vocabEl("vocab-status");node.textContent=message;node.classList.toggle("error-text",isError);
+  }
+  function renderVocabCard(){
+    vocabCurrent=vocabQueue[vocabIndex];
+    if(!vocabCurrent){finishVocabSession();return;}
+    vocabAnswered=false;
+    vocabEl("vocab-card-area").classList.remove("hidden");
+    vocabEl("vocab-complete").classList.add("hidden");
+    vocabEl("vocab-card-level").textContent=vocabCurrent.level;
+    vocabEl("vocab-card-count").textContent="Carte "+(vocabIndex+1)+" / "+vocabQueue.length;
+    vocabEl("vocab-term").textContent=vocabCurrent.term;
+    vocabEl("vocab-question").textContent="Que signifie ce mot ou cette expression ?";
+    vocabEl("vocab-feedback").classList.add("hidden");
+    vocabEl("vocab-rating").classList.add("hidden");
+    const options=[...vocabCurrent.options].sort(()=>Math.random()-.5);
+    const host=vocabEl("vocab-options");host.innerHTML="";
+    options.forEach(option=>{
+      const button=document.createElement("button");button.type="button";button.className="vocab-option";button.textContent=option;
+      button.addEventListener("click",()=>{
+        if(vocabAnswered)return;
+        vocabAnswered=true;
+        const correct=option===vocabCurrent.definition;
+        if(correct)vocabCorrect++;
+        host.querySelectorAll("button").forEach(item=>{item.disabled=true;if(item.textContent===vocabCurrent.definition)item.classList.add("correct");else if(item===button&&!correct)item.classList.add("incorrect");});
+        const feedback=vocabEl("vocab-feedback");feedback.classList.remove("hidden");feedback.textContent=(correct?"Bonne réponse. ":"Ce n'est pas la bonne réponse. ")+vocabCurrent.definition+" Exemple : "+vocabCurrent.example;
+        vocabEl("vocab-rating").classList.remove("hidden");
+        if(!correct)vocabEl("vocab-rating").querySelector('[data-vocab-quality="0"]').classList.add("recommended");
+      });
+      host.append(button);
+    });
+  }
+  async function startVocabSession(){
+    const start=vocabEl("vocab-start");start.disabled=true;setVocabStatus("Chargement de votre progression…");
+    try{
+      await loadVocabProgress();
+      const eligible=vocabularyDeck.filter(card=>vocabLevels.indexOf(card.level)<=vocabLevels.indexOf(vocabLevel()));
+      const now=Date.now();
+      const due=eligible.filter(card=>vocabProgress[card.id]?.dueAt&&new Date(vocabProgress[card.id].dueAt).getTime()<=now).sort((a,b)=>new Date(vocabProgress[a.id].dueAt)-new Date(vocabProgress[b.id].dueAt));
+      const fresh=eligible.filter(card=>!vocabProgress[card.id]);
+      const limit=Number(vocabEl("vocab-session-size").value)||10;
+      vocabQueue=[...due,...fresh].slice(0,limit);
+      if(!vocabQueue.length){
+        const nextDue=eligible.map(card=>vocabProgress[card.id]?.dueAt).filter(Boolean).sort()[0];
+        setVocabStatus(nextDue?"Aucune carte à revoir maintenant. Prochaine révision : "+new Date(nextDue).toLocaleString("fr-FR"):"Toutes les cartes de ce niveau ont été étudiées.");
+        start.disabled=false;return;
+      }
+      vocabStartedAt=new Date();vocabIndex=0;vocabCorrect=0;
+      const nowIso=new Date().toISOString();
+      const {data:evt,error}=await sb.from("academy_study_events").insert({
+        user_id:currentUser.id,
+        title:"Révision vocabulaire "+vocabExam(),
+        description:"Session de répétition espacée · "+vocabQueue.length+" cartes prévues.",
+        event_type:"revision",
+        starts_at:nowIso,
+        ends_at:new Date(Date.now()+60000).toISOString(),
+        status:"planned",
+        actual_minutes:0,
+        metadata:{kind:"vocabulary-spaced-repetition",exam:vocabExam(),level:vocabLevel(),vocabularyProgress:vocabProgress}
+      }).select("id").single();
+      if(error)throw error;
+      vocabEventId=evt.id;
+      vocabEl("vocab-card-area").classList.remove("hidden");
+      setVocabStatus("Session enregistrée. Chaque réponse mettra votre calendrier de révision à jour.");
+      renderVocabCard();
+    }catch(error){setVocabStatus("Impossible de démarrer : "+(error?.message||"erreur inconnue"),true);}
+    finally{start.disabled=false;}
+  }
+  async function rateVocabCard(quality){
+    if(!vocabCurrent||!vocabAnswered||!vocabEventId)return;
+    const buttons=vocabEl("vocab-rating").querySelectorAll("button");buttons.forEach(button=>button.disabled=true);
+    const previous=vocabProgress[vocabCurrent.id]||{repetitions:0,intervalDays:0};
+    let repetitions=Number(previous.repetitions)||0,interval=Number(previous.intervalDays)||0;
+    if(quality===0){repetitions=0;interval=1;}
+    else if(quality===1){repetitions=Math.max(1,repetitions);interval=interval?Math.max(1,Math.ceil(interval*1.2)):1;}
+    else if(quality===2){repetitions+=1;interval=interval===0?1:repetitions===2?3:Math.max(1,Math.round(interval*2));}
+    else{repetitions+=1;interval=interval===0?3:repetitions===2?6:Math.max(1,Math.round(interval*2.5));}
+    const reviewedAt=new Date();
+    vocabProgress[vocabCurrent.id]={repetitions,intervalDays:interval,dueAt:new Date(reviewedAt.getTime()+interval*86400000).toISOString(),lastReviewedAt:reviewedAt.toISOString(),quality};
+    const elapsed=Math.max(1,Math.ceil((Date.now()-vocabStartedAt.getTime())/60000));
+    const {error}=await sb.from("academy_study_events").update({
+      metadata:{kind:"vocabulary-spaced-repetition",exam:vocabExam(),level:vocabLevel(),vocabularyProgress:vocabProgress},
+      ends_at:new Date(Date.now()+1000).toISOString(),
+      actual_minutes:Math.min(1440,elapsed)
+    }).eq("id",vocabEventId).eq("user_id",currentUser.id);
+    if(error){
+      delete vocabProgress[vocabCurrent.id];
+      buttons.forEach(button=>button.disabled=false);
+      setVocabStatus("Sauvegarde impossible. Réessayez avant de continuer : "+error.message,true);
+      return;
+    }
+    renderVocabSummary();
+    vocabIndex++;
+    if(vocabIndex>=vocabQueue.length)await finishVocabSession();
+    else renderVocabCard();
+  }
+  async function finishVocabSession(){
+    vocabEl("vocab-card-area").classList.add("hidden");
+    const elapsed=Math.max(1,Math.ceil((Date.now()-vocabStartedAt.getTime())/60000));
+    const {error}=await sb.from("academy_study_events").update({status:"completed",ends_at:new Date().toISOString(),actual_minutes:Math.min(1440,elapsed)}).eq("id",vocabEventId).eq("user_id",currentUser.id);
+    const done=vocabQueue.length;
+    const box=vocabEl("vocab-complete");box.classList.remove("hidden");
+    box.textContent="Séance terminée : "+done+" mot(s) révisé(s), "+vocabCorrect+" bonne(s) réponse(s) au premier essai. Votre progression est enregistrée.";
+    setVocabStatus(error?"Séance terminée, mais le statut final n'a pas pu être mis à jour.":"Bravo ! Revenez à la date de révision indiquée pour consolider ces mots.",Boolean(error));
+    vocabEventId=null;
+    renderVocabSummary();
+  }
+  vocabEl("vocab-start")?.addEventListener("click",startVocabSession);
+  vocabEl("vocab-level")?.addEventListener("change",()=>{renderVocabSummary();});
+  vocabEl("vocab-rating")?.querySelectorAll("[data-vocab-quality]").forEach(button=>button.addEventListener("click",()=>rateVocabCard(Number(button.dataset.vocabQuality))));
+
+    $("#language-continue-practice")?.addEventListener("click",()=>{document.querySelector('[data-language-module="practice"]')?.click();$("#language-diagnostic")?.scrollIntoView({behavior:"smooth",block:"start"});});
   $("#language-start-course")?.addEventListener("click",()=>document.querySelector('[data-language-module="courses"]')?.click());
   $("#language-start-mock")?.addEventListener("click",()=>document.querySelector('[data-language-module="mock"]')?.click());
   function chooseLanguageExam(exam){
