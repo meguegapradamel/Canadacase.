@@ -2469,7 +2469,7 @@
   async function loadAdminLanguageAttempts() {
     const container=$("#language-training-attempts-admin");
     const {data,error}=await sb.from("language_attempts").select("id,user_id,exam,skill,level,score,max_score,completed_at,duration_seconds,answers,feedback").not("completed_at","is",null).order("completed_at",{ascending:false}).limit(100);
-    const {data:voiceRows,error:voiceError}=await sb.from("language_voice_submissions").select("id,user_id,attempt_id,exam,skill,level,prompt,audio_path,mime_type,created_at").order("created_at",{ascending:false}).limit(200);
+    const {data:voiceRows,error:voiceError}=await sb.from("language_voice_submissions").select("id,user_id,attempt_id,exam,skill,level,prompt,audio_path,mime_type,transcript,created_at").order("created_at",{ascending:false}).limit(200);
     if(voiceError){container.textContent="Chargement des vocaux impossible : "+voiceError.message;return;}
     if(error){container.textContent="Suivi indisponible : "+error.message;return;}
     if(!data?.length&&!voiceRows?.length){container.textContent="Aucune séance ou réponse vocale pour le moment.";return;}
@@ -2512,7 +2512,7 @@
         const transcript=document.createElement("details"),summary=document.createElement("summary"),text=document.createElement("p");
         summary.textContent="Voir la transcription (si disponible)";
         const linkedAttempt=(data||[]).find(a=>a.id===voice.attempt_id);
-        text.textContent=linkedAttempt?.answers?.production||"Aucune transcription enregistrée pour ce vocal.";
+        text.textContent=voice.transcript||linkedAttempt?.answers?.production||"Aucune transcription enregistrée pour ce vocal.";
         transcript.append(summary,text);card.append(transcript);voiceSection.append(card);
       }
     }else{const empty=document.createElement("p");empty.className="muted";empty.textContent="Aucun vocal enregistré pour le moment.";voiceSection.append(empty);}
@@ -2708,7 +2708,7 @@
         const mockMode=!$("#language-module-mock").classList.contains("hidden");
         const destination=mockMode?$("#exam-production-answer"):$("#training-answer");
         if(destination)destination.value=(destination.value.trim()+"\n"+data.transcript).trim();
-        el("recording-status").textContent="Vocal sauvegardé et transcription ajoutée. L’administrateur pourra écouter votre enregistrement.";
+        el("recording-status").textContent=data.persisted===false?"Transcription obtenue, mais sauvegarde dans l’historique impossible. Copiez votre texte avant de quitter.":"Vocal sauvegardé et transcription ajoutée à votre historique.";
       }catch(error){showNotice("Transcription impossible : "+await functionErrorMessage(error),true);}
       finally{button.disabled=false;button.textContent="Transcrire l’enregistrement";}
     });
