@@ -66,9 +66,9 @@
   function currentExam() {
     return examSelect.value;
   }
-  async function sendUserMessage(content) {
+  async function sendUserMessage(content, allowBusy = false) {
     const text = String(content || "").trim();
-    if (!text || !active || busy) return;
+    if (!text || !active || (busy && !allowBusy)) return;
     messages.push({ role: "user", content: text });
     if (messages.length > 60) messages = messages.slice(-60);
     addBubble("user", text);
@@ -164,7 +164,7 @@
     if (!data?.transcript) throw new Error(data?.error || "Aucune transcription n'a été obtenue.");
     if (data.persisted === false) voiceStatus.textContent = data.warning || "Transcription obtenue, mais non enregistrée dans l'historique.";
     else voiceStatus.textContent = "Transcription sauvegardée. Envoi au coach…";
-    await sendUserMessage(data.transcript);
+    await sendUserMessage(data.transcript, true);
   }
   async function beginRecording() {
     if (!holding || recorder || busy) return;
