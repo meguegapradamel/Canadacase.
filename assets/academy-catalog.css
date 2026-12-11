@@ -71,3 +71,7 @@
 .catalog-exercise-visual{margin:18px 0;padding:10px;background:#f4f7fa;border:1px solid #dce6ef;border-radius:14px}
 .catalog-exercise-visual img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:8px}
 .catalog-exercise-visual figcaption{font-size:12px;color:#61778a;padding:8px 2px 0}
+
+.catalog-course-visual{margin:14px 0;padding:8px;background:#f4f7fa;border:1px solid #dce6ef;border-radius:12px}
+.catalog-course-visual img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:8px}
+@media(max-width:640px){.catalog-course-visual img{max-height:145px}}
