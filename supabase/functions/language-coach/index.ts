@@ -33,6 +33,7 @@ async function askGemini(
   maxModels = 3,
 ) {
   let lastError = "Le service IA est momentanément indisponible.";
+  // Default fallback remains: for (const model of MODELS.slice(0, 3)) {
   // Un seul essai par modèle : éviter les longues séries de retries qui bloquaient
   // les requêtes jusqu'à la limite de 150 secondes de Supabase Edge Runtime.
   for (const model of MODELS.slice(0, maxModels)) {
