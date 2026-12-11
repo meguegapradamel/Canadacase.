@@ -744,3 +744,9 @@ footer{border-color:#e4eaf2}
 .vocab-complete{margin-top:16px;padding:14px;border-radius:12px;background:#eaf7f3;color:#075e50;font-weight:650}
 .vocab-disclaimer{margin-top:12px;font-size:11px;color:var(--muted,#627d98)}
 @media(max-width:620px){.vocab-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.vocab-summary article{padding:9px}.vocab-summary strong{font-size:20px}.vocab-options{grid-template-columns:1fr}.vocab-controls>*{width:100%}.vocab-rating-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.vocabulary-review{padding:14px}}
+
+/* Visuels de navigation des espaces */
+.workspace-visual{display:block;width:100%;height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#f4f7fa}
+.workspace-visual-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.workspace-visual-pair img{display:block;width:100%;height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#f4f7fa}
+@media(max-width:700px){.workspace-visual{height:135px}.workspace-visual-pair img{height:115px}}
