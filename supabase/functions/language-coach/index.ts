@@ -206,8 +206,28 @@ Deno.serve(async (req) => {
           { inlineData: { mimeType, data: bytesToBase64(bytes) } },
         ],
       }], "Tu es un moteur de transcription français. Tu dois transcrire la parole sans inventer ni traduire.", 1400, 25000);
-      if (!transcript.trim()) return json({ error: "Aucune parole n'a pu être transcrite." }, 422);
-      return json({ transcript: transcript.trim(), model });
+      const cleanTranscript = transcript.trim();
+      if (!cleanTranscript) return json({ error: "Aucune parole n'a pu être transcrite." }, 422);
+
+      // Persister la transcription dans la même fiche que l'enregistrement vocal.
+      // Le filtre user_id + audio_path empêche toute modification d'un vocal tiers.
+      const { data: savedVoice, error: transcriptSaveError } = await userClient
+        .from("language_voice_submissions")
+        .update({ transcript: cleanTranscript })
+        .eq("user_id", userData.user.id)
+        .eq("audio_path", path)
+        .select("id")
+        .maybeSingle();
+      if (transcriptSaveError || !savedVoice) {
+        console.error("Voice transcript persistence failed", transcriptSaveError?.message || "voice submission not found");
+        return json({
+          transcript: cleanTranscript,
+          model,
+          persisted: false,
+          warning: "Transcription générée, mais son enregistrement dans l'historique a échoué.",
+        });
+      }
+      return json({ transcript: cleanTranscript, model, persisted: true });
     } catch (error) {
       return json({ error: "Erreur de transcription : " + (error instanceof Error ? error.message : "inconnue") }, 502);
     }
