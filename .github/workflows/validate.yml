@@ -125,6 +125,15 @@ jobs:
             if (!js.includes(marker)) throw new Error('Missing exercise library feature: ' + marker);
           }
           if (js.includes('language_question_keys')) throw new Error('Answer keys must never be fetched by the browser');
+          if (!js.includes('safeUrl(x.image_path)') || !js.includes('catalog-exercise-thumb') || !js.includes('safeUrl(selectedExercise.image_path)') || !js.includes('catalog-exercise-visual') || !js.includes('safeUrl(selectedExercise.audio_path)')) throw new Error('Exercise detail and cards must display their available image/audio supports safely');
+          for (const marker of ['.catalog-exercise-thumb', '.catalog-exercise-visual img']) {
+            if (!css.includes(marker)) throw new Error('Missing responsive exercise media style: ' + marker);
+          }
+          const catalogHtml = fs.readFileSync('academy-catalog.html', 'utf8');
+          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-02') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-02')) throw new Error('Catalogue media cache version is stale');
+          for (const asset of ['assets/media/exercice-tef-formation-benevolat.svg', 'assets/media/exercice-tcf-centre-sportif.svg']) {
+            if (!fs.existsSync(asset)) throw new Error('Missing original exercise image: ' + asset);
+          }
           for (const marker of ['.exercise-option', '#exercise-attempt-form fieldset', '#exercise-detail .lesson-content']) {
             if (!css.includes(marker)) throw new Error('Missing exercise library style: ' + marker);
           }
