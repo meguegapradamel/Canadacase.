@@ -137,7 +137,7 @@ jobs:
           for (const marker of ['.exercise-option', '#exercise-attempt-form fieldset', '#exercise-detail .lesson-content']) {
             if (!css.includes(marker)) throw new Error('Missing exercise library style: ' + marker);
           }
-          if (!js.includes('practice_prompt,image_path') || !js.includes('safeImageUrl(x.image_path)') || !js.includes('safeImageUrl(selectedExercise.image_path)') || !js.includes('catalog-course-visual') || !js.includes('^\\/assets\\/')) throw new Error('Published language lessons and exercises must safely display same-origin image supports');
+          if (!js.includes('practice_prompt,image_path') || !js.includes('safeImageUrl(x.image_path)') || !js.includes('safeImageUrl(selectedExercise.image_path)') || !js.includes('catalog-course-visual') || !js.includes('const safeImageUrl = value') || !js.includes('safeUrl(raw)')) throw new Error('Published language lessons and exercises must safely display same-origin image supports');
           if (!css.includes('.catalog-course-visual img')) throw new Error('Missing course image responsive styles');
           for (const asset of ['assets/media/courses/comprehension-ecrite.svg', 'assets/media/courses/comprehension-orale.svg', 'assets/media/courses/expression-ecrite.svg', 'assets/media/courses/expression-orale.svg', 'assets/media/courses/grammaire-vocabulaire.svg', 'assets/media/courses/methodologie-generale.svg']) {
             if (!fs.existsSync(asset)) throw new Error('Missing competency illustration: ' + asset);
