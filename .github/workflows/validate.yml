@@ -130,7 +130,7 @@ jobs:
             if (!css.includes(marker)) throw new Error('Missing responsive exercise media style: ' + marker);
           }
           const catalogHtml = fs.readFileSync('academy-catalog.html', 'utf8');
-          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-03') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-03')) throw new Error('Catalogue media cache version is stale');
+          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-04') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-03')) throw new Error('Catalogue media cache version is stale');
           for (const asset of ['assets/media/exercice-tef-formation-benevolat.svg', 'assets/media/exercice-tcf-centre-sportif.svg']) {
             if (!fs.existsSync(asset)) throw new Error('Missing original exercise image: ' + asset);
           }
