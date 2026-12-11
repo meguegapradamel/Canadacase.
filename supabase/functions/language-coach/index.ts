@@ -30,11 +30,12 @@ async function askGemini(
   systemInstruction: string,
   maxOutputTokens = 2048,
   timeoutMs = 18000,
+  maxModels = 3,
 ) {
   let lastError = "Le service IA est momentanément indisponible.";
   // Un seul essai par modèle : éviter les longues séries de retries qui bloquaient
   // les requêtes jusqu'à la limite de 150 secondes de Supabase Edge Runtime.
-  for (const model of MODELS.slice(0, 3)) {
+  for (const model of MODELS.slice(0, maxModels)) {
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -183,16 +184,28 @@ Deno.serve(async (req) => {
 
   if (body.action === "transcribe") {
     const path = String(body.file_path || "");
-    if (!path.startsWith(userData.user.id + "/") || path.length > 300) {
+    const inlineAudio = typeof body.audio_base64 === "string" ? body.audio_base64 : "";
+    if (!inlineAudio && (!path.startsWith(userData.user.id + "/") || path.length > 300)) {
       return json({ error: "Chemin audio non autorisé." }, 403);
     }
     try {
-      const { data: audio, error: downloadError } = await userClient.storage
-        .from("language-recordings").download(path);
-      if (downloadError || !audio) return json({ error: "Enregistrement introuvable ou accès refusé." }, 404);
+      let audio: Blob;
+      let mimeType: string;
+      if (inlineAudio) {
+        if (inlineAudio.length > 4 * 1024 * 1024) return json({ error: "Vocal trop volumineux pour le transfert rapide." }, 413);
+        mimeType = String(body.mime_type || "audio/webm").split(";")[0].toLowerCase();
+        const raw = atob(inlineAudio);
+        const bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        audio = new Blob([bytes], { type: mimeType });
+      } else {
+        const { data: storedAudio, error: downloadError } = await userClient.storage
+          .from("language-recordings").download(path);
+        if (downloadError || !storedAudio) return json({ error: "Enregistrement introuvable ou accès refusé." }, 404);
+        audio = storedAudio;
+        mimeType = (audio.type || "audio/webm").split(";")[0].toLowerCase();
+      }
       if (audio.size > 15 * 1024 * 1024) return json({ error: "Fichier audio trop volumineux (15 Mo maximum)." }, 413);
-
-      const mimeType = (audio.type || "audio/webm").split(";")[0].toLowerCase();
       const supported = ["audio/wav", "audio/x-wav", "audio/mp3", "audio/mpeg", "audio/aiff", "audio/aac", "audio/ogg", "audio/flac", "audio/webm", "audio/mp4", "audio/opus"];
       if (!supported.includes(mimeType)) {
         return json({ error: "Format audio non pris en charge. Utilisez WAV, MP3, AAC, OGG ou FLAC." }, 415);
@@ -205,20 +218,21 @@ Deno.serve(async (req) => {
           { text: "Transcris fidèlement et intégralement cet enregistrement en français. Ne résume pas. Conserve les hésitations utiles, les nombres et les noms propres. Réponds uniquement avec la transcription." },
           { inlineData: { mimeType, data: bytesToBase64(bytes) } },
         ],
-      }], "Tu es un moteur de transcription français. Tu dois transcrire la parole sans inventer ni traduire.", 1400, 25000);
+      }], "Tu es un moteur de transcription français. Tu dois transcrire la parole sans inventer ni traduire.", 1000, 18000, 2);
       const cleanTranscript = transcript.trim();
       if (!cleanTranscript) return json({ error: "Aucune parole n'a pu être transcrite." }, 422);
 
       // Persister la transcription dans la même fiche que l'enregistrement vocal.
       // Le filtre user_id + audio_path empêche toute modification d'un vocal tiers.
-      const { data: savedVoice, error: transcriptSaveError } = await userClient
-        .from("language_voice_submissions")
-        .update({ transcript: cleanTranscript })
-        .eq("user_id", userData.user.id)
-        .eq("audio_path", path)
-        .select("id")
-        .maybeSingle();
-      if (transcriptSaveError || !savedVoice) {
+      const { data: savedVoice, error: transcriptSaveError } = path
+        ? await userClient.from("language_voice_submissions")
+            .update({ transcript: cleanTranscript })
+            .eq("user_id", userData.user.id)
+            .eq("audio_path", path)
+            .select("id")
+            .maybeSingle()
+        : { data: null, error: null };
+      if (path && (transcriptSaveError || !savedVoice)) {
         console.error("Voice transcript persistence failed", transcriptSaveError?.message || "voice submission not found");
         return json({
           transcript: cleanTranscript,
