@@ -403,13 +403,33 @@ async function transcribeCoachAudio(blob) {
   if (!blob || !blob.size) throw new Error("Aucune voix n'a été enregistrée.");
   if (blob.size > 15 * 1024 * 1024) throw new Error("L'enregistrement dépasse la limite de 15 Mo.");
   const mimeType = (blob.type || "audio/webm").split(";")[0].toLowerCase();
+
+  // Fast lane for short voice notes: skip the separate Storage upload/download.
+  // Keep the encoded request small enough for reliable mobile connections.
+  if (blob.size <= 2.5 * 1024 * 1024) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + chunkSize, bytes.length)));
+    }
+    const audioBase64 = btoa(binary);
+    const { data, error } = await sb.functions.invoke("language-coach", {
+      body: { action: "transcribe", audio_base64: audioBase64, mime_type: mimeType }
+    });
+    if (error) throw new Error(await readFunctionError(error));
+    if (!data?.transcript) throw new Error(data?.error || "La transcription est vide.");
+    return data.transcript;
+  }
+
+  // Larger recordings retain the authenticated Storage route.
   const extension = mimeType.includes("mp4") ? "m4a" : mimeType.includes("mpeg") || mimeType.includes("mp3") ? "mp3" : "webm";
   const randomId = window.crypto?.randomUUID ? window.crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
   const path = authenticatedUserId + "/coach-" + randomId + "." + extension;
   const { error: uploadError } = await sb.storage.from("language-recordings").upload(path, blob, { contentType: mimeType, upsert: false });
   if (uploadError) throw uploadError;
   try {
-    const { data, error } = await sb.functions.invoke("language-coach", { body: { action: 'transcribe', file_path: path } });
+    const { data, error } = await sb.functions.invoke("language-coach", { body: { action: "transcribe", file_path: path } });
     if (error) throw new Error(await readFunctionError(error));
     if (!data?.transcript) throw new Error(data?.error || "La transcription est vide.");
     return data.transcript;
