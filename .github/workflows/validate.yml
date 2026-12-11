@@ -130,7 +130,7 @@ jobs:
             if (!css.includes(marker)) throw new Error('Missing responsive exercise media style: ' + marker);
           }
           const catalogHtml = fs.readFileSync('academy-catalog.html', 'utf8');
-          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-04') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-03')) throw new Error('Catalogue media cache version is stale');
+          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-05') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-03')) throw new Error('Catalogue media cache version is stale');
           for (const asset of ['assets/media/exercice-tef-formation-benevolat.svg', 'assets/media/exercice-tcf-centre-sportif.svg']) {
             if (!fs.existsSync(asset)) throw new Error('Missing original exercise image: ' + asset);
           }
@@ -138,6 +138,7 @@ jobs:
             if (!css.includes(marker)) throw new Error('Missing exercise library style: ' + marker);
           }
           if (!js.includes('practice_prompt,image_path') || !js.includes('safeImageUrl(x.image_path)') || !js.includes('safeImageUrl(selectedExercise.image_path)') || !js.includes('catalog-course-visual') || !js.includes('const safeImageUrl = value') || !js.includes('safeUrl(raw)')) throw new Error('Published language lessons and exercises must safely display same-origin image supports');
+          if (!js.includes('audio_transcript') || !js.includes('exerciseTtsText') || !js.includes('Lecture de secours par voix de synthèse du navigateur') || !js.includes('selectedExercise.audio_transcript')) throw new Error('Oral comprehension fallback must read the saved transcript when no recording is available');
           if (!css.includes('.catalog-course-visual img')) throw new Error('Missing course image responsive styles');
           for (const asset of ['assets/media/courses/comprehension-ecrite.svg', 'assets/media/courses/comprehension-orale.svg', 'assets/media/courses/expression-ecrite.svg', 'assets/media/courses/expression-orale.svg', 'assets/media/courses/grammaire-vocabulaire.svg', 'assets/media/courses/methodologie-generale.svg']) {
             if (!fs.existsSync(asset)) throw new Error('Missing competency illustration: ' + asset);
@@ -397,7 +398,7 @@ jobs:
           }
           const examLinks = (html.match(/href="academy-exams\.html"/g) || []).length;
           if (examLinks !== 1) throw new Error('Catalogue must contain exactly one exam navigation link');
-          if (!html.includes('assets/academy-catalog.js?v=20261211-visual-04')) throw new Error('Catalogue cache version not updated');
+          if (!html.includes('assets/academy-catalog.js?v=20261211-visual-05')) throw new Error('Catalogue cache version not updated');
           for (const marker of ['academy_entitlements', 'courseEntitlements', 'hasCourseEntitlement', 'Activer mon accès', 'units_remaining', 'trainer_id', 'Offre suspendue', 'hasActivePaidOffer']) {
             if (!js.includes(marker)) throw new Error('Missing paid-course entitlement activation: ' + marker);
           }
