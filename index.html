@@ -224,6 +224,38 @@
 
       </div>
       <div id="language-module-practice" class="language-module-panel hidden">
+      <section class="vocabulary-review panel-soft" id="vocabulary-review">
+  <div class="section-title"><span>01</span><div><h2>Vocabulaire intelligent</h2><p>Apprenez des mots utiles, testez leur sens et révisez-les au bon moment grâce à un calendrier de mémorisation.</p></div></div>
+  <div class="vocab-summary" aria-live="polite">
+    <article><span>Mots étudiés</span><strong id="vocab-studied">0</strong></article>
+    <article><span>À revoir aujourd’hui</span><strong id="vocab-due">0</strong></article>
+    <article><span>Maîtrisés durablement</span><strong id="vocab-mastered">0</strong></article>
+  </div>
+  <div class="vocab-controls">
+    <label>Niveau<select id="vocab-level"><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label>
+    <label>Nombre de cartes<select id="vocab-session-size"><option value="5">5 cartes</option><option value="10" selected>10 cartes</option><option value="15">15 cartes</option></select></label>
+    <button type="button" class="primary" id="vocab-start">Commencer la révision</button>
+  </div>
+  <p id="vocab-status" class="muted" role="status">Votre progression est enregistrée dans votre espace personnel.</p>
+  <div id="vocab-card-area" class="vocab-card-area hidden">
+    <div class="vocab-card-top"><span id="vocab-card-level" class="vocab-level-tag">B1</span><span id="vocab-card-count" class="muted">Carte 1 / 10</span></div>
+    <h3 id="vocab-question">Que signifie ce mot ?</h3>
+    <p id="vocab-term" class="vocab-term"></p>
+    <div id="vocab-options" class="vocab-options"></div>
+    <div id="vocab-feedback" class="vocab-feedback hidden" aria-live="polite"></div>
+    <div id="vocab-rating" class="vocab-rating hidden">
+      <p>À quel point avez-vous mémorisé ce mot ?</p>
+      <div class="vocab-rating-buttons">
+        <button type="button" data-vocab-quality="0" class="secondary">À revoir</button>
+        <button type="button" data-vocab-quality="1" class="secondary">Difficile</button>
+        <button type="button" data-vocab-quality="2" class="primary">Bien retenu</button>
+        <button type="button" data-vocab-quality="3" class="secondary">Très facile</button>
+      </div>
+    </div>
+  </div>
+  <div id="vocab-complete" class="vocab-complete hidden" aria-live="polite"></div>
+  <p class="vocab-disclaimer">Les cartes proposées constituent une première base pédagogique originale. Elles ne sont pas des questions officielles du TEF ou du TCF. La banque sera enrichie progressivement et validée avant publication.</p>
+</section>
       <section class="oral-coach-launch panel-soft" aria-label="Accès au coach vocal IA"><div><span class="eyebrow">ENTRAÎNEMENT AVANCÉ</span><h3>Coach vocal IA</h3><p>Simulez un véritable échange oral, répondez en maintenant le bouton micro et recevez une évaluation à la fin de votre séance.</p></div><a href="academy-coach.html" class="primary" id="launch-ai-oral-coach">🎙️ Ouvrir le coach vocal</a></section>
       <section class="language-diagnostic panel-soft" id="language-diagnostic">
         <div class="section-title"><span>00</span><div><h2>Évaluation de départ</h2><p>Évaluez vos quatre compétences avec les activités disponibles pour l’examen choisi. Ce bilan sert aussi de point d’entrée vers l’entraînement ciblé et n’est pas une note officielle.</p></div></div>
