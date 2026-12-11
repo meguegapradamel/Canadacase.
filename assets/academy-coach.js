@@ -7,13 +7,13 @@ const sb = window.supabase?.createClient && cfg.SUPABASE_URL && cfg.SUPABASE_ANO
   : null;
 const tasks = {
   tef: [
-    { title:"TEF Canada — section A : obtenir des informations", prompt:"EXERCICE TEF CANADA — SECTION A : DEMANDER DES INFORMATIONS. Vous lisez cette annonce : « ATELIER PHOTO POUR DÉBUTANTS — Apprenez à réussir vos portraits et vos photos de voyage avec un photographe professionnel. Petits groupes, matériel pédagogique fourni. Inscriptions ouvertes. » Vous téléphonez à l'organisateur pour obtenir les renseignements qui vous manquent avant de vous inscrire. Posez vos questions sur le tarif, les horaires, le lieu exact, les dates, le matériel, les conditions d'inscription et toute autre information utile. Je joue l'organisateur et je réponds à vos questions. Commencez directement par votre première question." },
-    { title:"TEF Canada — section B : argumenter pour convaincre", prompt:"EXERCICE TEF CANADA — SECTION B : CONVAINCRE. Votre ami hésite à participer à un séjour de bénévolat de trois jours dans une réserve naturelle. Vous pensez que cette expérience serait enrichissante. Présentez-lui les avantages, expliquez ce qu'il pourrait apprendre et répondez à ses objections concernant le temps, le coût et le confort. Je joue votre ami sceptique. Essayez de me convaincre avec des arguments précis." }
+    { title:"TEF Canada — section A : obtenir des informations", image:"assets/media/simulation-atelier-photo.svg", prompt:"EXERCICE TEF CANADA — SECTION A : DEMANDER DES INFORMATIONS. Vous lisez cette annonce : « ATELIER PHOTO POUR DÉBUTANTS — Apprenez à réussir vos portraits et vos photos de voyage avec un photographe professionnel. Petits groupes, matériel pédagogique fourni. Inscriptions ouvertes. » Vous téléphonez à l'organisateur pour obtenir les renseignements qui vous manquent avant de vous inscrire. Posez vos questions sur le tarif, les horaires, le lieu exact, les dates, le matériel, les conditions d'inscription et toute autre information utile. Je joue l'organisateur et je réponds à vos questions. Commencez directement par votre première question." },
+    { title:"TEF Canada — section B : argumenter pour convaincre", image:"assets/media/simulation-benevolat-nature.svg", prompt:"EXERCICE TEF CANADA — SECTION B : CONVAINCRE. Votre ami hésite à participer à un séjour de bénévolat de trois jours dans une réserve naturelle. Vous pensez que cette expérience serait enrichissante. Présentez-lui les avantages, expliquez ce qu'il pourrait apprendre et répondez à ses objections concernant le temps, le coût et le confort. Je joue votre ami sceptique. Essayez de me convaincre avec des arguments précis." }
   ],
   tcf: [
     { title:"TCF Canada — tâche 1 : entretien dirigé", prompt:"EXERCICE TCF CANADA — TÂCHE 1 : ENTRETIEN DIRIGÉ. L'examinateur vous accueille et commence l'entretien. Première question : pouvez-vous vous présenter, parler de votre parcours et expliquer ce que vous faites actuellement dans la vie ? Répondez naturellement en donnant quelques détails. Je vous poserai ensuite des questions complémentaires, une à la fois." },
-    { title:"TCF Canada — tâche 2 : interaction", prompt:"EXERCICE TCF CANADA — TÂCHE 2 : INTERACTION. Vous souhaitez vous inscrire à un cours de cuisine organisé près de chez vous. Vous téléphonez à l'association qui propose ce cours. Vous devez obtenir les renseignements nécessaires avant de vous décider : contenu des cours, jours et horaires, prix, durée, matériel à apporter, niveau requis et modalités d'inscription. Je joue la personne de l'association. Posez vos questions une par une et demandez des précisions si nécessaire." },
-    { title:"TCF Canada — tâche 3 : exprimer un point de vue", prompt:"EXERCICE TCF CANADA — TÂCHE 3 : EXPRIMER UN POINT DE VUE. Sujet : « Le télétravail améliore-t-il réellement la qualité de vie des salariés ? » Exprimez clairement votre opinion, développez au moins deux arguments, illustrez-les par des exemples et présentez aussi un point de vue opposé avant de conclure." }
+    { title:"TCF Canada — tâche 2 : interaction", image:"assets/media/simulation-cours-cuisine.svg", prompt:"EXERCICE TCF CANADA — TÂCHE 2 : INTERACTION. Vous souhaitez vous inscrire à un cours de cuisine organisé près de chez vous. Vous téléphonez à l'association qui propose ce cours. Vous devez obtenir les renseignements nécessaires avant de vous décider : contenu des cours, jours et horaires, prix, durée, matériel à apporter, niveau requis et modalités d'inscription. Je joue la personne de l'association. Posez vos questions une par une et demandez des précisions si nécessaire." },
+    { title:"TCF Canada — tâche 3 : exprimer un point de vue", image:"assets/media/simulation-teletravail.svg", prompt:"EXERCICE TCF CANADA — TÂCHE 3 : EXPRIMER UN POINT DE VUE. Sujet : « Le télétravail améliore-t-il réellement la qualité de vie des salariés ? » Exprimez clairement votre opinion, développez au moins deux arguments, illustrez-les par des exemples et présentez aussi un point de vue opposé avant de conclure." }
   ],
   libre: [
     { title:"Conversation libre", prompt:"Engagez une conversation naturelle en français. Demandez à l'apprenant le sujet qu'il souhaite aborder, puis échangez avec lui en posant une seule question à la fois." }
@@ -45,6 +45,21 @@ let mediaRecordingCancelled = false;
 let audioTranscriptionPending = false;
 
 function setState(message) { $("coach-state").textContent = message; }
+function addTaskImage(task) {
+  const figure = document.createElement("figure");
+  figure.className = "coach-task-visual";
+  const img = document.createElement("img");
+  img.src = task.image;
+  img.alt = "Support visuel de l'exercice : " + task.title;
+  img.loading = "eager";
+  img.decoding = "async";
+  figure.append(img);
+  const caption = document.createElement("figcaption");
+  caption.textContent = "Document support · " + task.title;
+  figure.append(caption);
+  $("coach-messages").append(figure);
+  $("coach-messages").scrollTop = $("coach-messages").scrollHeight;
+}
 function addMessage(who, text, kind) {
   const el = document.createElement("article");
   el.className = "coach-bubble " + (kind || (who === "COACH" ? "tutor" : who === "VOUS" ? "learner" : "system"));
@@ -163,6 +178,7 @@ function beginPhase(index, transition = false) {
   const unlimitedConversation = $("coach-exam").value === "libre";
   deadlineAt = unlimitedConversation ? 0 : Date.now() + (preparing ? timing.prepSeconds : timing.seconds) * 1000;
   if (transition) addMessage("EXAMINATEUR", "La partie précédente est terminée. Nous passons maintenant à la suite de l'épreuve : " + task.title + ".", "system");
+  if (task.image) addTaskImage(task);
   addMessage("COACH", task.prompt);
   if (preparing) {
     $("coach-answer").disabled = true;
