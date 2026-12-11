@@ -130,12 +130,17 @@ jobs:
             if (!css.includes(marker)) throw new Error('Missing responsive exercise media style: ' + marker);
           }
           const catalogHtml = fs.readFileSync('academy-catalog.html', 'utf8');
-          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-02') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-02')) throw new Error('Catalogue media cache version is stale');
+          if (!catalogHtml.includes('assets/academy-catalog.js?v=20261211-visual-03') || !catalogHtml.includes('assets/academy-catalog.css?v=20261211-visual-03')) throw new Error('Catalogue media cache version is stale');
           for (const asset of ['assets/media/exercice-tef-formation-benevolat.svg', 'assets/media/exercice-tcf-centre-sportif.svg']) {
             if (!fs.existsSync(asset)) throw new Error('Missing original exercise image: ' + asset);
           }
           for (const marker of ['.exercise-option', '#exercise-attempt-form fieldset', '#exercise-detail .lesson-content']) {
             if (!css.includes(marker)) throw new Error('Missing exercise library style: ' + marker);
+          }
+          if (!js.includes('practice_prompt,image_path') || !js.includes('safeUrl(x.image_path)') || !js.includes('catalog-course-visual')) throw new Error('Published language lessons must display competency image supports');
+          if (!css.includes('.catalog-course-visual img')) throw new Error('Missing course image responsive styles');
+          for (const asset of ['assets/media/courses/comprehension-ecrite.svg', 'assets/media/courses/comprehension-orale.svg', 'assets/media/courses/expression-ecrite.svg', 'assets/media/courses/expression-orale.svg', 'assets/media/courses/grammaire-vocabulaire.svg', 'assets/media/courses/methodologie-generale.svg']) {
+            if (!fs.existsSync(asset)) throw new Error('Missing competency illustration: ' + asset);
           }
           console.log('Interactive exercise catalogue and server-side correction checks passed');
           NODE
@@ -392,7 +397,7 @@ jobs:
           }
           const examLinks = (html.match(/href="academy-exams\.html"/g) || []).length;
           if (examLinks !== 1) throw new Error('Catalogue must contain exactly one exam navigation link');
-          if (!html.includes('assets/academy-catalog.js?v=20261211-visual-02')) throw new Error('Catalogue cache version not updated');
+          if (!html.includes('assets/academy-catalog.js?v=20261211-visual-03')) throw new Error('Catalogue cache version not updated');
           for (const marker of ['academy_entitlements', 'courseEntitlements', 'hasCourseEntitlement', 'Activer mon accès', 'units_remaining', 'trainer_id', 'Offre suspendue', 'hasActivePaidOffer']) {
             if (!js.includes(marker)) throw new Error('Missing paid-course entitlement activation: ' + marker);
           }
